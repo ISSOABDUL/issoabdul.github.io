@@ -202,5 +202,6 @@ export const formations: EtapeParcours[] = [
 
 export const certification = {
   libelle: 'Microsoft AB-900',
-  statut: 'En préparation, examen le 28 novembre 2026 (financée par Iokeo)',
+  periode: 'Décembre 2026',
+  statut: 'Examen prévu, préparation financée par Iokeo',
 } as const;

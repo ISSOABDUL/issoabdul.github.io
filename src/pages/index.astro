@@ -34,6 +34,29 @@ const formationsVerifiees = formations.filter((etape) => etape.periode !== null)
 const MAX_TECHNOLOGIES_ACCUEIL = 5;
 
 const lienExterne = { target: '_blank', rel: 'noopener noreferrer' } as const;
+
+/**
+ * Compétences prouvées : celles qui figurent dans la stack d'au moins une étude de cas.
+ * Comparaison souple (« Teams (applications en onglet) » ↔ « Microsoft Teams ») :
+ * on ignore la précision entre parenthèses et la casse, puis on cherche l'un dans l'autre.
+ */
+const nomCourt = (texte: string): string => texte.split(' (')[0].trim().toLowerCase();
+function etudesUtilisant(competence: string) {
+  const cible = nomCourt(competence);
+  return projets.filter((projet) =>
+    projet.data.stack.some((outil) => {
+      const nom = nomCourt(outil);
+      return nom.includes(cible) || cible.includes(nom);
+    }),
+  );
+}
+
+/** Une icône par domaine de compétences, dans l'ordre de `competences`. */
+const iconesDomaines = [
+  '<rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/>',
+  '<path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/>',
+  '<path d="M12 3v12M7 8l5-5 5 5"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>',
+];
 ---
 
 <BaseLayout titre={`${identite.nom}, ${identite.titre}`} description={identite.phraseDeValeur}>
@@ -196,14 +219,32 @@ const lienExterne = { target: '_blank', rel: 'noopener noreferrer' } as const;
                 </a>
               </h3>
               <p class="max-w-[52ch] leading-relaxed text-encre-douce">{projet.data.resume}</p>
-              <p class="inline-flex items-center gap-2 text-sm font-semibold">
-                <span class="h-2 w-2 rounded-full bg-accent" aria-hidden="true" />
-                {projet.data.statut}
-              </p>
+              <dl class="grid gap-2.5 border-y border-ligne py-4 text-sm">
+                <div class="flex items-start gap-2.5">
+                  <dt class="flex h-6 w-6 flex-none items-center justify-center rounded-lg bg-accent-doux text-accent">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>
+                    <span class="sr-only">Mon rôle</span>
+                  </dt>
+                  <dd class="pt-0.5 font-medium leading-snug">{projet.data.role}</dd>
+                </div>
+                <div class="flex items-start gap-2.5">
+                  <dt class="flex h-6 w-6 flex-none items-center justify-center">
+                    <span class="point-actuel h-2.5 w-2.5 rounded-full bg-accent" aria-hidden="true" />
+                    <span class="sr-only">Statut</span>
+                  </dt>
+                  <dd class="pt-0.5 font-semibold leading-snug">{projet.data.statut}</dd>
+                </div>
+              </dl>
               <ul class="flex flex-wrap gap-1.5 text-[13px] font-medium" aria-label="Technologies principales">
                 {projet.data.stack.slice(0, MAX_TECHNOLOGIES_ACCUEIL).map((outil) => (
                   <li class="rounded-full bg-accent-doux px-2.5 py-1">{outil}</li>
                 ))}
+                {projet.data.stack.length > MAX_TECHNOLOGIES_ACCUEIL && (
+                  <li class="rounded-full border border-ligne px-2.5 py-1 text-encre-douce">
+                    +{projet.data.stack.length - MAX_TECHNOLOGIES_ACCUEIL}
+                    <span class="sr-only"> autres, détaillées dans l'étude de cas</span>
+                  </li>
+                )}
               </ul>
               <a
                 href={`/projets/${projet.id}/`}
@@ -285,22 +326,42 @@ const lienExterne = { target: '_blank', rel: 'noopener noreferrer' } as const;
         titre="Compétences"
         sousTitre="Les outils que j'utilise, regroupés par domaine."
       />
-      <div class="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+      <div class="grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
         {
-          competences.map((groupe) => (
-            <div class="flex flex-col gap-3.5">
-              <h3 class="text-lg font-bold">{groupe.domaine}</h3>
+          competences.map((groupe, rangGroupe) => (
+            <div class="flex flex-col gap-4">
+              <h3 class="flex items-center gap-3 text-lg font-bold">
+                <span class="flex h-9 w-9 flex-none items-center justify-center rounded-xl bg-accent text-sur-accent" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" set:html={iconesDomaines[rangGroupe]} />
+                </span>
+                {groupe.domaine}
+              </h3>
               <ul class="cascade flex flex-wrap gap-2 text-sm font-medium">
-                {groupe.elements.map((element, rang) => (
-                  <li class="cascade-el rounded-full bg-accent-doux px-3 py-[7px]" style={`--rang: ${rang}`}>
-                    {element}
-                  </li>
-                ))}
+                {groupe.elements.map((element, rang) => {
+                  const etudes = etudesUtilisant(element);
+                  return (
+                    <li
+                      class:list={['cascade-el inline-flex items-center gap-1.5 rounded-full bg-accent-doux px-3 py-[7px]', { 'competence-prouvee': etudes.length > 0 }]}
+                      style={`--rang: ${rang}`}
+                      title={etudes.length > 0 ? `Utilisé dans : ${etudes.map((etude) => etude.data.titre).join(' ; ')}` : undefined}
+                    >
+                      {etudes.length > 0 && (
+                        <svg class="flex-none text-accent" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+                      )}
+                      {element}
+                      {etudes.length > 0 && <span class="sr-only">, utilisé dans une étude de cas</span>}
+                    </li>
+                  );
+                })}
               </ul>
             </div>
           ))
         }
       </div>
+      <p class="flex items-center gap-2 text-sm text-encre-douce">
+        <svg class="flex-none text-accent" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+        Utilisé dans au moins une étude de cas ci-dessus.
+      </p>
     </div>
   </section>
 
@@ -360,8 +421,8 @@ const lienExterne = { target: '_blank', rel: 'noopener noreferrer' } as const;
             ))
           }
           <li class="etape-parcours relative border-l-2 border-ligne pb-1 pl-7">
-            <span class="absolute -left-[7px] top-1 h-3 w-3 rounded-full bg-accent" aria-hidden="true" />
-            <p class="mb-1 text-sm text-encre-douce">Novembre 2026</p>
+            <span class="point-actuel absolute -left-[7px] top-1 h-3 w-3 rounded-full bg-accent" aria-hidden="true" />
+            <p class="mb-1 text-sm text-encre-douce">{certification.periode}</p>
             <p class="mb-1.5 font-bold">{certification.libelle}</p>
             <p class="text-encre-douce">{certification.statut}</p>
           </li>
