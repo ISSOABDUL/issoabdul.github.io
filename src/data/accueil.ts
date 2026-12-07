@@ -80,7 +80,7 @@ export const lienWhatsapp: string | null = contact.whatsapp
   ? `https://wa.me/${contact.whatsapp.replace(/\D/g, '')}`
   : null;
 
-/** Les 3 étapes qui résument la méthode de travail, affichées en ouverture. */
+/** Les 3 étapes qui résument la méthode de travail, affichées juste après l'en-tête. */
 export const methode: string[] = [
   'Comprendre et cartographier le processus',
   'Concevoir avec les contraintes réelles',
