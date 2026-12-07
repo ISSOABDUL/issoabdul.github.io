@@ -343,6 +343,31 @@
   }
 }
 
+/* Parallaxe de l'en-tête : décalage opposé au pointeur, proportionnel à `--profondeur` (en px).
+   `--px` et `--py` sont écrits par src/scripts/parallaxe.ts ; à 0 par défaut, rien ne bouge. */
+.parallaxe {
+  transform: translate3d(
+    calc(var(--px, 0) * var(--profondeur, 10) * -1px),
+    calc(var(--py, 0) * var(--profondeur, 10) * -1px),
+    0
+  );
+  transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* Cercle pointillé autour de la photo : un tour complet en 90 secondes. */
+@media (prefers-reduced-motion: no-preference) {
+  .cercle-tournant {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: tourner-cercle 90s linear infinite;
+  }
+}
+@keyframes tourner-cercle {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 /* Parcours : chaque étape de la ligne du temps se remplit de pétrole en suivant le défilement.
    Le trait gris reste dessous : sans animation, le trait pétrole est simplement affiché. */
 .etape-parcours::before {
