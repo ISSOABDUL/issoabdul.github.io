@@ -62,7 +62,7 @@ const iconesDomaines = [
 <BaseLayout titre={`${identite.nom}, ${identite.titre}`} description={identite.phraseDeValeur}>
   <!-- En-tête : nom, métier, phrase de valeur et photo. -->
   <section
-    class="wrap relative grid items-center gap-10 overflow-x-clip pb-24 pt-10 lg:grid-cols-[1.1fr_0.9fr] lg:gap-12 lg:pt-14"
+    class="wrap relative grid items-center gap-8 overflow-x-clip pb-16 pt-8 md:grid-cols-[1.15fr_0.85fr] md:pb-24 md:pt-12 lg:grid-cols-[1.1fr_0.9fr] lg:gap-12 lg:pt-14"
     aria-labelledby="titre-principal"
     data-parallaxe
   >
@@ -76,16 +76,31 @@ const iconesDomaines = [
       <svg class="forme-flottante block h-[22px] w-[22px] text-accent" style="--decalage: -2.5s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 4v16M4 12h16" /></svg>
     </span>
     <div class="entree relative flex flex-col gap-5">
-      <p class="inline-flex items-center gap-2 self-start rounded-full border border-ligne bg-surface px-3.5 py-2 text-sm font-medium">
+      <div class="flex items-center gap-4">
+      <!-- Téléphone uniquement : la photo en petit, pour que tout l'en-tête tienne sur un écran. -->
+      <svg viewBox="0 0 100 100" class="h-24 w-24 flex-none overflow-visible md:hidden" role="img" aria-label={`Photo de ${identite.nom} (provisoire)`}>
+        <defs>
+          <clipPath id="decoupe-avatar"><circle cx="50" cy="50" r="42"></circle></clipPath>
+        </defs>
+        <circle cx="50" cy="50" r="48" fill="none" stroke-width="1" stroke-dasharray="2 3" style="stroke: var(--encre-douce)"></circle>
+        <path class="anneau" d="M 50 2 A 48 48 0 1 1 6.6 70.5" fill="none" stroke-width="2.5" stroke-linecap="round" style="stroke: var(--accent)"></path>
+        <circle cx="50" cy="50" r="42" style="fill: var(--accent-doux)"></circle>
+        <g clip-path="url(#decoupe-avatar)" style="fill: var(--encre-douce); opacity: 0.28">
+          <circle cx="50" cy="40" r="15"></circle>
+          <path d="M20 100c2-26 14-40 30-40s28 14 30 40z"></path>
+        </g>
+      </svg>
+      <p class="inline-flex items-center gap-2 self-start rounded-full border border-ligne bg-surface px-3.5 py-2 text-sm font-medium md:self-auto">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"></path>
           <circle cx="12" cy="9.5" r="2.5"></circle>
         </svg>
         {identite.ville}
       </p>
+      </div>
       <h1
         id="titre-principal"
-        class="text-[42px] font-extrabold leading-[1.05] tracking-[-0.025em] sm:text-[52px] lg:text-6xl"
+        class="text-[40px] font-extrabold leading-[1.05] tracking-[-0.025em] sm:text-[48px] md:text-[44px] lg:text-6xl"
       >
         {identite.nom}
       </h1>
@@ -146,10 +161,10 @@ const iconesDomaines = [
 
     <!--
       Photo : silhouette provisoire tant que le portrait détouré n'est pas prêt.
-      Sous 1024 px, elle passe avant le texte : le visiteur voit d'abord qui il découvre.
+      Dès la tablette, à droite du texte ; sur téléphone, remplacée par la petite photo du haut.
     -->
-    <div class="entree-photo order-first flex justify-center lg:order-none">
-      <div class="relative h-[282px] w-[240px] sm:h-[353px] sm:w-[300px] lg:h-[470px] lg:w-[400px]">
+    <div class="entree-photo hidden justify-center md:flex">
+      <div class="relative h-[306px] w-[260px] lg:h-[470px] lg:w-[400px]">
         <!--
           Motifs de fond : deux trames de points en fondu derrière le cercle,
           et quatre petites formes géométriques qui flottent lentement autour.
