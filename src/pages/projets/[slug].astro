@@ -25,11 +25,21 @@ interface Props {
 }
 
 const { projet, suivant } = Astro.props;
-const { Content } = await render(projet);
+const { Content, headings } = await render(projet);
 const { titre, contexte, role, statut, stack, resume } = projet.data;
+
+// Sommaire : les titres de section (niveau 2) de l'étude.
+const sections = headings.filter((titreSection) => titreSection.depth === 2);
+
+// Temps de lecture : ~200 mots par minute, schémas compris (leur texte se lit aussi).
+const MOTS_PAR_MINUTE = 200;
+const nombreDeMots = (projet.body ?? '').split(/\s+/).filter(Boolean).length;
+const minutesDeLecture = Math.max(1, Math.round(nombreDeMots / MOTS_PAR_MINUTE));
 ---
 
 <BaseLayout titre={`${titre}, étude de cas`} description={resume}>
+  <!-- Progression de lecture : fine ligne pétrole sous l'en-tête collant. -->
+  <div class="progression-lecture fixed left-0 right-0 top-[76px] z-20 h-[3px] bg-accent" data-progression aria-hidden="true"></div>
   <article>
     <header class="entree wrap flex flex-col gap-5 pb-10 pt-12">
       <a
@@ -39,10 +49,16 @@ const { titre, contexte, role, statut, stack, resume } = projet.data;
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
         Toutes les études de cas
       </a>
-      <p class="inline-flex items-center gap-2 self-start rounded-full border border-ligne bg-surface px-3.5 py-2 text-sm font-semibold">
-        <span class="h-2 w-2 rounded-full bg-accent" aria-hidden="true"></span>
-        {statut}
-      </p>
+      <div class="flex flex-wrap items-center gap-2.5">
+        <p class="inline-flex items-center gap-2 rounded-full border border-ligne bg-surface px-3.5 py-2 text-sm font-semibold">
+          <span class="h-2 w-2 rounded-full bg-accent" aria-hidden="true"></span>
+          {statut}
+        </p>
+        <p class="inline-flex items-center gap-2 rounded-full border border-ligne bg-surface px-3.5 py-2 text-sm font-medium text-encre-douce">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+          Lecture : {minutesDeLecture} min
+        </p>
+      </div>
       <h1 class="max-w-[18ch] text-4xl font-extrabold leading-[1.06] tracking-[-0.025em] md:text-[56px]">
         {titre}
       </h1>
@@ -80,8 +96,29 @@ const { titre, contexte, role, statut, stack, resume } = projet.data;
       <figcaption class="text-sm text-encre-douce">Illustration : interface et données fictives.</figcaption>
     </figure>
 
-    <div class="contenu mx-auto max-w-[768px] px-6 pb-10 pt-14">
-      <Content />
+    <!-- Texte de l'étude, avec un sommaire collant à gauche sur grand écran. -->
+    <div class="wrap pb-10 pt-14 lg:grid lg:grid-cols-[200px_minmax(0,1fr)] lg:gap-16">
+      {
+        sections.length > 1 && (
+          <nav class="hidden lg:block" aria-label="Sommaire de l'étude de cas">
+            <div class="sticky top-[110px]">
+              <p class="mb-3 text-sm font-bold">Sur cette page</p>
+              <ol class="sommaire flex flex-col border-l-2 border-ligne" data-sommaire>
+                {sections.map((section) => (
+                  <li>
+                    <a href={`#${section.slug}`} class="-ml-[2px] block border-l-2 border-transparent py-1.5 pl-4 text-[15px] leading-snug text-encre-douce no-underline">
+                      {section.text}
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </nav>
+        )
+      }
+      <div class="contenu mx-auto max-w-[768px] lg:mx-0 lg:max-w-none" data-texte-etude>
+        <Content />
+      </div>
     </div>
 
     <nav class="mx-auto max-w-[768px] px-6 pb-16" aria-label="Étude de cas suivante">
@@ -124,6 +161,25 @@ const { titre, contexte, role, statut, stack, resume } = projet.data;
       border-top: 0;
     }
   }
+  /* Barre de progression : remplie de gauche à droite par src/scripts/lecture.ts. */
+  .progression-lecture {
+    transform: scaleX(0);
+    transform-origin: left center;
+  }
+  /* Sommaire : la section en cours de lecture passe au pétrole. */
+  .sommaire a {
+    transition:
+      color 0.2s ease,
+      border-color 0.2s ease;
+  }
+  .sommaire a:hover {
+    color: var(--encre);
+  }
+  .sommaire a[aria-current='true'] {
+    color: var(--accent);
+    border-left-color: var(--accent);
+    font-weight: 600;
+  }
   .suivant {
     transition: background-color 0.25s ease;
   }
@@ -140,7 +196,8 @@ const { titre, contexte, role, statut, stack, resume } = projet.data;
   }
   @media (prefers-reduced-motion: reduce) {
     .suivant,
-    .fleche-suivant {
+    .fleche-suivant,
+    .sommaire a {
       transition: none;
     }
   }
@@ -149,8 +206,11 @@ const { titre, contexte, role, statut, stack, resume } = projet.data;
 <script>
   import { rendreSchemas } from '../../scripts/schemas';
   import { animerCascades } from '../../scripts/cascade';
+  import { suivreProgression, suivreSommaire } from '../../scripts/lecture';
 
   animerCascades();
+  suivreProgression();
+  suivreSommaire();
 
   rendreSchemas().catch((erreur: unknown) => {
     // Aucune erreur silencieuse : le texte source du schéma reste affiché, et l'erreur est tracée.

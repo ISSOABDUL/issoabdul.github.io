@@ -17,6 +17,48 @@ function couleurTheme(nom: string): string {
   return getComputedStyle(document.documentElement).getPropertyValue(nom).trim();
 }
 
+/** Échelle minimale acceptée : en dessous, le texte du schéma tombe sous ~11 px. */
+const ECHELLE_MINIMALE = 0.75;
+
+/** Largeur utile pour le schéma : celle de la colonne de texte, moins le padding du cadre (2 × 24 px). */
+function largeurDisponible(bloc: HTMLElement): number {
+  const colonne = bloc.closest<HTMLElement>('.contenu') ?? document.body;
+  return colonne.clientWidth - 48;
+}
+
+type Mermaid = (typeof import('mermaid'))['default'];
+
+/**
+ * Un schéma horizontal (LR) trop large serait réduit jusqu'à rendre son texte illisible.
+ * Dans ce cas, on le redessine de haut en bas (TD) : plus haut, mais lu à taille réelle.
+ */
+async function rendreLisible(mermaid: Mermaid, id: string, source: string, largeur: number): Promise<string> {
+  const { svg } = await mermaid.render(id, source);
+  if (!/^\s*flowchart\s+LR/.test(source)) return svg;
+
+  const largeurNaturelle = Number(/viewBox="[\d.-]+ [\d.-]+ ([\d.]+)/.exec(svg)?.[1] ?? 0);
+  if (largeurNaturelle === 0 || largeur / largeurNaturelle >= ECHELLE_MINIMALE) return svg;
+
+  const vertical = source.replace(/^(\s*flowchart\s+)LR/, '$1TD');
+  return (await mermaid.render(`${id}-vertical`, vertical)).svg;
+}
+
+/**
+ * Dernier recours, si même la version verticale est trop large (petit téléphone) :
+ * le schéma garde une taille lisible et son cadre défile horizontalement.
+ */
+function garantirLisibilite(conteneur: HTMLElement, largeur: number): void {
+  const svg = conteneur.querySelector('svg');
+  const largeurNaturelle = svg?.viewBox.baseVal.width ?? 0;
+  if (!svg || largeurNaturelle === 0 || largeur / largeurNaturelle >= ECHELLE_MINIMALE) return;
+
+  svg.style.minWidth = `${Math.round(largeurNaturelle * ECHELLE_MINIMALE)}px`;
+  const indice = document.createElement('p');
+  indice.className = 'indice-defilement';
+  indice.textContent = 'Faites défiler le schéma horizontalement.';
+  conteneur.after(indice);
+}
+
 export async function rendreSchemas(): Promise<void> {
   const blocs = document.querySelectorAll<HTMLElement>(SELECTEUR_BLOCS);
   if (blocs.length === 0) return;
@@ -29,6 +71,8 @@ export async function rendreSchemas(): Promise<void> {
     securityLevel: 'strict',
     theme: 'base',
     fontFamily: '"Plus Jakarta Sans Variable", sans-serif',
+    // Espacements resserrés : un schéma moins large est moins réduit, donc son texte reste lisible.
+    flowchart: { nodeSpacing: 28, rankSpacing: 34, padding: 12, diagramPadding: 4 },
     themeVariables: {
       primaryColor: couleurTheme('--surface'),
       primaryBorderColor: couleurTheme('--accent'),
@@ -44,17 +88,16 @@ export async function rendreSchemas(): Promise<void> {
   for (const [index, bloc] of Array.from(blocs).entries()) {
     const source = bloc.textContent ?? '';
     try {
-      const { svg } = await mermaid.render(`schema-${index}`, source);
+      const svg = await rendreLisible(mermaid, `schema-${index}`, source, largeurDisponible(bloc));
       const conteneur = document.createElement('figure');
       conteneur.className = 'schema';
       conteneur.setAttribute('role', 'img');
       conteneur.setAttribute('aria-label', "Schéma d'architecture de la solution");
       conteneur.innerHTML = svg; // SVG produit par Mermaid en mode `strict` à partir de notre propre contenu.
       // On remplace le <pre> parent, pas seulement le <code>, pour ne pas garder un cadre vide.
-      const indice = document.createElement('p');
-      indice.className = 'indice-defilement'; // Visible uniquement sur mobile (cf. global.css).
-      indice.textContent = 'Faites défiler le schéma horizontalement.';
-      (bloc.parentElement ?? bloc).replaceWith(conteneur, indice);
+      const largeur = largeurDisponible(bloc);
+      (bloc.parentElement ?? bloc).replaceWith(conteneur);
+      garantirLisibilite(conteneur, largeur);
     } catch (erreur) {
       // Échec explicite : on garde le texte source visible plutôt qu'un trou dans la page.
       console.error(`Rendu du schéma ${index} impossible`, erreur);

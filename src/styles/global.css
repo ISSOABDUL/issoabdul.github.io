@@ -604,7 +604,29 @@
   font-weight: 700;
 }
 
-/* Conteneur des schémas Mermaid : défile horizontalement s'il est trop large (mobile). */
+/* « Résultat » : la section qu'un recruteur cherche en premier, dans un encadré pétrole clair.
+   Le titre et l'élément qui le suit (liste ou paragraphe) forment un seul bloc. */
+.contenu h2[id="résultat"] {
+  margin-bottom: 0;
+  padding: 1.75rem 1.75rem 0.875rem;
+  background: var(--accent-doux);
+  border-radius: 20px 20px 0 0;
+}
+.contenu h2[id="résultat"] + :is(p, ul) {
+  padding: 0 1.75rem 1.5rem;
+  background: var(--accent-doux);
+  border-radius: 0 0 20px 20px;
+}
+.contenu h2[id="résultat"] + ul {
+  padding-left: calc(1.75rem + 1.25rem);
+}
+/* Même largeur pour le titre et le texte : sinon le « ch » du titre (plus gros) déborde du bloc. */
+.contenu h2[id="résultat"],
+.contenu h2[id="résultat"] + :is(p, ul) {
+  max-width: 44rem;
+}
+
+/* Conteneur des schémas Mermaid (défilement horizontal en dernier recours). */
 .schema {
   margin: 1.5rem 0 1.75rem;
   padding: 1.5rem;
@@ -617,24 +639,21 @@
   display: block;
   margin: 0 auto;
   height: auto;
-  /* Mermaid réduit le schéma à la largeur disponible : sur mobile, le texte devient illisible.
-     Largeur minimale + défilement horizontal du conteneur = schéma toujours lisible. */
-  min-width: 640px;
+  /* Pas de largeur minimale : un schéma trop large est redessiné à la verticale
+     par src/scripts/schemas.ts, il s'affiche donc à sa taille réelle. */
 }
-/* Petits écrans : schéma plus large (texte ~12 px) et indication de défilement. */
+/* Indication sous un schéma qui défile (ajoutée par src/scripts/schemas.ts seulement si besoin). */
 .indice-defilement {
-  display: none;
   margin: -1rem 0 1.75rem;
   font-size: 0.875rem;
   color: var(--encre-douce);
 }
-@media (max-width: 640px) {
-  .schema svg {
-    min-width: 900px;
-  }
-  .indice-defilement {
-    display: block;
-  }
+/* Les libellés Mermaid sont des <p> : on neutralise le style du texte de l'étude,
+   sinon ils dépassent de leur boîte (mesurée par Mermaid hors de .contenu) et sont rognés. */
+.contenu .schema p {
+  margin: 0;
+  font-size: inherit;
+  line-height: 1.5;
 }
 /* Avant le rendu (ou si JavaScript est désactivé) : le texte source reste lisible. */
 .contenu pre:has(> code.language-mermaid) {
