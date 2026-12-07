@@ -17,10 +17,6 @@ const urlCanonique = new URL(Astro.url.pathname, Astro.site);
 const anneeCourante = new Date().getFullYear();
 const estAccueil = Astro.url.pathname === '/';
 
-// « Abdul-Hamid Hassan ISSO » → « AI » : première lettre du prénom et du nom de famille.
-const mots = identite.nom.split(' ');
-const initiales = `${mots[0][0]}${mots[mots.length - 1][0]}`;
-
 // « Du diagnostic métier à l'application en production : je transforme… » → la promesse seule.
 const promesse = identite.phraseDeValeur.split(' : ')[0];
 
@@ -56,7 +52,9 @@ const liensNavigation = [
       }
     </script>
   </head>
-  <body class="min-h-screen bg-papier text-encre antialiased">
+  <body class="relative min-h-screen bg-papier text-encre antialiased">
+    <!-- Halo pétrole très léger dans le coin haut gauche : une touche de couleur, sans motif. -->
+    <div class="halo-coin pointer-events-none absolute left-0 top-0 h-[680px] w-full" aria-hidden="true"></div>
     <a
       href="#contenu"
       class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-10 focus:bg-surface focus:px-3 focus:py-2"
@@ -65,18 +63,16 @@ const liensNavigation = [
     </a>
 
     <!--
-      En-tête collant. Sur l'accueil, le nom est déjà le grand titre : l'en-tête n'affiche
-      que le monogramme, et le nom n'y glisse qu'une fois le titre sorti de l'écran.
+      En-tête collant, transparent en haut de page (le halo passe dessous), opaque dès qu'on défile.
+      Sur l'accueil, le nom est déjà le grand titre : il n'apparaît dans l'en-tête
+      qu'une fois le titre sorti de l'écran.
     -->
     <header
       id="entete"
-      class:list={['entete sticky top-0 z-20 bg-papier', { 'nom-masque': estAccueil }]}
+      class:list={['entete sticky top-0 z-20', { 'nom-masque': estAccueil }]}
     >
       <div class="wrap flex h-[76px] items-center justify-between gap-6">
-        <a href="/" class="flex items-center gap-3 text-[17px] font-bold text-encre no-underline" aria-label={`${identite.nom}, accueil`}>
-          <span class="flex h-10 w-10 flex-none items-center justify-center rounded-xl bg-accent text-sm font-extrabold tracking-wide text-sur-accent" aria-hidden="true">
-            {initiales}
-          </span>
+        <a href="/" class="lien-accueil flex items-center text-[15px] font-bold text-encre no-underline sm:text-[17px]" aria-label={`${identite.nom}, accueil`}>
           <span class="nom-entete whitespace-nowrap" aria-hidden="true">{identite.nom}</span>
         </a>
         <nav aria-label="Navigation principale" class="flex items-center gap-7 text-[15px] font-medium">

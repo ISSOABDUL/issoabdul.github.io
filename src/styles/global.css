@@ -140,10 +140,21 @@
 /* En-tête collant : filet sous l'en-tête dès qu'on a défilé. */
 .entete {
   border-bottom: 1px solid transparent;
-  transition: border-color 0.25s ease;
+  transition:
+    border-color 0.25s ease,
+    background-color 0.25s ease;
 }
 .entete.a-defile {
   border-bottom-color: var(--ligne);
+  background: var(--papier);
+}
+/* Halo du coin haut gauche : la couleur d'accent, à peine perceptible. */
+.halo-coin {
+  background: radial-gradient(
+    ellipse 55% 75% at 0 0,
+    color-mix(in srgb, var(--accent) 13%, transparent),
+    transparent 100%
+  );
 }
 /* Accueil : le nom est masqué dans l'en-tête tant que le grand titre est visible,
    puis glisse depuis la gauche. Les autres pages l'affichent toujours. */
@@ -158,11 +169,14 @@
   opacity: 1;
   transform: none;
 }
-@media (max-width: 420px) {
-  /* Sur petit écran, le monogramme suffit : le nom complet pousserait le bouton de thème. */
-  .nom-entete {
-    display: none;
-  }
+/* Tant que le nom est masqué, le lien n'est ni visible ni atteignable au clavier. */
+.nom-masque .lien-accueil {
+  visibility: hidden;
+  transition: visibility 0s linear 0.3s;
+}
+.nom-masque.nom-visible .lien-accueil {
+  visibility: visible;
+  transition-delay: 0s;
 }
 
 /* Boutons : léger soulèvement au survol. */
