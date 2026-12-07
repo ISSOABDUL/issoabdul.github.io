@@ -22,6 +22,13 @@
   --accent: #0b6e79;
   --sur-accent: #ffffff;
   --accent-doux: #e3f0f1;
+  /* Bande colorée (section Méthode) : pétrole très clair, texte foncé, ligne pétrole.
+     Couleurs douces voulues : la teinte reste présente sans dominer la page. */
+  --bande: #e3f0f1;
+  --sur-bande: #0e1726;
+  --bande-trait: #0b6e79;
+  --bande-point: #0b6e79;
+  --sur-bande-point: #ffffff;
   color-scheme: light;
 }
 
@@ -35,6 +42,11 @@
   --accent: #6ccad4;
   --sur-accent: #0e1726;
   --accent-doux: #173640;
+  --bande: #173640;
+  --sur-bande: #ecf0f5;
+  --bande-trait: #6ccad4;
+  --bande-point: #6ccad4;
+  --sur-bande-point: #0e1726;
   color-scheme: dark;
 }
 @media (prefers-color-scheme: dark) {
@@ -47,6 +59,11 @@
     --accent: #6ccad4;
     --sur-accent: #0e1726;
     --accent-doux: #173640;
+    --bande: #173640;
+    --sur-bande: #ecf0f5;
+    --bande-trait: #6ccad4;
+    --bande-point: #6ccad4;
+    --sur-bande-point: #0e1726;
     color-scheme: dark;
   }
 }
@@ -61,6 +78,11 @@
   --color-accent: var(--accent);
   --color-sur-accent: var(--sur-accent);
   --color-accent-doux: var(--accent-doux);
+  --color-bande: var(--bande);
+  --color-sur-bande: var(--sur-bande);
+  --color-bande-trait: var(--bande-trait);
+  --color-bande-point: var(--bande-point);
+  --color-sur-bande-point: var(--sur-bande-point);
   --font-sans: "Plus Jakarta Sans Variable", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
@@ -71,6 +93,8 @@
     font-family: var(--font-sans);
     -webkit-text-size-adjust: 100%;
     scroll-behavior: smooth;
+    /* Les ancres (#contact…) ne doivent pas finir sous l'en-tête collant (76 px). */
+    scroll-padding-top: 88px;
   }
   body {
     font-size: 1.0625rem; /* 17 px : confortable sur mobile comme sur écran */
@@ -113,6 +137,34 @@
     border-color 0.3s ease !important;
 }
 
+/* En-tête collant : filet sous l'en-tête dès qu'on a défilé. */
+.entete {
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.25s ease;
+}
+.entete.a-defile {
+  border-bottom-color: var(--ligne);
+}
+/* Accueil : le nom est masqué dans l'en-tête tant que le grand titre est visible,
+   puis glisse depuis la gauche. Les autres pages l'affichent toujours. */
+.nom-masque .nom-entete {
+  opacity: 0;
+  transform: translateX(-8px);
+  transition:
+    opacity 0.3s ease,
+    transform 0.3s ease;
+}
+.nom-masque.nom-visible .nom-entete {
+  opacity: 1;
+  transform: none;
+}
+@media (max-width: 420px) {
+  /* Sur petit écran, le monogramme suffit : le nom complet pousserait le bouton de thème. */
+  .nom-entete {
+    display: none;
+  }
+}
+
 /* Boutons : léger soulèvement au survol. */
 .btn {
   transition: transform 0.2s ease;
@@ -132,6 +184,45 @@
 @keyframes tracer {
   to {
     stroke-dashoffset: 0;
+  }
+}
+
+/* Entrée au chargement (en-tête de l'accueil et des études de cas) : chaque ligne monte
+   de quelques pixels, 70 ms après la précédente. Une seule fois, en moins d'une seconde.
+   Animation CSS pure : rien ne reste caché si JavaScript est désactivé. */
+@media (prefers-reduced-motion: no-preference) {
+  .entree > * {
+    animation: monter 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .entree > :nth-child(2) { animation-delay: 70ms; }
+  .entree > :nth-child(3) { animation-delay: 140ms; }
+  .entree > :nth-child(4) { animation-delay: 210ms; }
+  .entree > :nth-child(5) { animation-delay: 280ms; }
+  .entree > :nth-child(6) { animation-delay: 350ms; }
+  .entree > :nth-child(n + 7) { animation-delay: 420ms; }
+  /* La photo arrive en fondu léger pendant que son cercle se dessine. */
+  .entree-photo {
+    animation: apparaitre 0.9s ease-out 0.15s both;
+  }
+}
+@keyframes monter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes apparaitre {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
   }
 }
 
@@ -156,6 +247,127 @@
   to {
     transform: scaleX(1);
   }
+}
+
+/* Méthode sur mobile (< 768 px) : les étapes sont empilées, la ligne devient verticale.
+   Un segment par étape, du bas de son rond jusqu'au rond suivant (24 px d'écart entre étapes). */
+.etape-methode.avec-suite::after {
+  content: "";
+  position: absolute;
+  left: 23px;
+  top: 48px;
+  width: 2px;
+  height: calc(100% - 48px + 24px);
+  background: var(--bande-trait);
+  transform-origin: top center;
+}
+@media (min-width: 768px) {
+  .etape-methode.avec-suite::after {
+    display: none;
+  }
+}
+
+/* Parcours : chaque étape de la ligne du temps se remplit de pétrole en suivant le défilement.
+   Le trait gris reste dessous : sans animation, le trait pétrole est simplement affiché. */
+.etape-parcours::before {
+  content: "";
+  position: absolute;
+  left: -2px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--accent);
+  transform-origin: top center;
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .etape-methode.avec-suite::after,
+    .etape-parcours::before {
+      animation: tracer-vertical linear both;
+      animation-timeline: view();
+      animation-range: entry 40% cover 55%;
+    }
+  }
+}
+@keyframes tracer-vertical {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+/* Apparition en cascade (pastilles des compétences, lignes des visuels d'études de cas).
+   Classes posées par src/scripts/cascade.ts. `--pas` règle l'écart entre deux éléments
+   (45 ms par défaut : la cascade reste courte, même pour 8 éléments). */
+.cascade.pret > .cascade-el {
+  opacity: 0;
+  transform: translateY(6px);
+}
+.cascade.pret.visible > .cascade-el {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.4s ease,
+    transform 0.4s ease;
+  transition-delay: calc(var(--rang, 0) * var(--pas, 45ms));
+}
+
+/* Autres réalisations : le filet sous chaque ligne se trace de gauche à droite pendant
+   que la ligne apparaît (même cascade que les compétences). Sans animation : filet plein. */
+.realisations > li::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: var(--ligne);
+  transform-origin: left center;
+}
+.realisations.pret > li::after {
+  transform: scaleX(0);
+}
+.realisations.pret.visible > li::after {
+  transform: none;
+  transition: transform 0.6s ease;
+  transition-delay: calc(var(--rang, 0) * var(--pas, 45ms) + 100ms);
+}
+
+/* Liens de contact : un filet gris discret au repos (on voit que c'est un lien),
+   puis un trait pétrole qui se trace de gauche à droite au survol ou au focus clavier. */
+.lien-trace {
+  background-image: linear-gradient(var(--accent), var(--accent)), linear-gradient(var(--ligne), var(--ligne));
+  background-size:
+    0 2px,
+    100% 1px;
+  background-position:
+    0 100%,
+    0 100%;
+  background-repeat: no-repeat;
+  padding-bottom: 3px;
+  transition: background-size 0.3s ease;
+}
+.lien-contact:hover .lien-trace,
+.lien-contact:focus-visible .lien-trace {
+  background-size:
+    100% 2px,
+    100% 1px;
+}
+
+/* Icônes sociales : fond pétrole clair et contour pétrole au survol. */
+.icone-sociale {
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+.icone-sociale:hover {
+  background: var(--accent-doux);
+  border-color: var(--accent);
+  color: var(--accent);
 }
 
 /* Études de cas : le visuel se soulève et le titre se souligne au survol. */
@@ -183,6 +395,10 @@
     scroll-behavior: auto;
   }
   .btn,
+  .lien-trace,
+  .icone-sociale,
+  .entete,
+  .nom-masque .nom-entete,
   .etude .visuel,
   .etude h3 a,
   .theme-transition,

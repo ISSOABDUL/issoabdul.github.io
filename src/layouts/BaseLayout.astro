@@ -15,6 +15,11 @@ interface Props {
 const { titre, description } = Astro.props;
 const urlCanonique = new URL(Astro.url.pathname, Astro.site);
 const anneeCourante = new Date().getFullYear();
+const estAccueil = Astro.url.pathname === '/';
+
+// « Abdul-Hamid Hassan ISSO » → « AI » : première lettre du prénom et du nom de famille.
+const mots = identite.nom.split(' ');
+const initiales = `${mots[0][0]}${mots[mots.length - 1][0]}`;
 
 const liensNavigation = [
   { href: '/#methode', libelle: 'Méthode' },
@@ -56,11 +61,23 @@ const liensNavigation = [
       Aller au contenu
     </a>
 
-    <header>
+    <!--
+      En-tête collant. Sur l'accueil, le nom est déjà le grand titre : l'en-tête n'affiche
+      que le monogramme, et le nom n'y glisse qu'une fois le titre sorti de l'écran.
+    -->
+    <header
+      id="entete"
+      class:list={['entete sticky top-0 z-20 bg-papier', { 'nom-masque': estAccueil }]}
+    >
       <div class="wrap flex h-[76px] items-center justify-between gap-6">
-        <a href="/" class="text-[17px] font-bold text-encre no-underline">{identite.nom}</a>
+        <a href="/" class="flex items-center gap-3 text-[17px] font-bold text-encre no-underline" aria-label={`${identite.nom}, accueil`}>
+          <span class="flex h-10 w-10 flex-none items-center justify-center rounded-xl bg-accent text-sm font-extrabold tracking-wide text-sur-accent" aria-hidden="true">
+            {initiales}
+          </span>
+          <span class="nom-entete whitespace-nowrap" aria-hidden="true">{identite.nom}</span>
+        </a>
         <nav aria-label="Navigation principale" class="flex items-center gap-7 text-[15px] font-medium">
-          <ul class="hidden gap-7 md:flex">
+          <ul class="hidden gap-7 whitespace-nowrap lg:flex">
             {
               liensNavigation.map((lien) => (
                 <li>
@@ -141,6 +158,27 @@ const liensNavigation = [
 
       sombreAppareil.addEventListener('change', mettreAJourBouton);
       mettreAJourBouton();
+
+      /**
+       * En-tête : un filet apparaît dès qu'on a défilé, et sur l'accueil le nom
+       * glisse dans l'en-tête quand le grand titre n'est plus visible.
+       */
+      const entete = document.querySelector<HTMLElement>('#entete');
+      const grandTitre = document.querySelector<HTMLElement>('#titre-principal');
+      if (entete) {
+        const marquerDefilement = (): void => {
+          entete.classList.toggle('a-defile', window.scrollY > 8);
+        };
+        window.addEventListener('scroll', marquerDefilement, { passive: true });
+        marquerDefilement();
+
+        if (grandTitre && entete.classList.contains('nom-masque')) {
+          new IntersectionObserver(
+            ([entree]) => entete.classList.toggle('nom-visible', !entree.isIntersecting),
+            { rootMargin: '-76px 0px 0px 0px' },
+          ).observe(grandTitre);
+        }
+      }
     </script>
   </body>
 </html>

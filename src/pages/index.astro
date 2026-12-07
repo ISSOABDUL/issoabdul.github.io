@@ -19,6 +19,7 @@ import {
   experiences,
   formations,
   certification,
+  lienWhatsapp,
 } from '../data/accueil';
 
 // Tri explicite par le champ `ordre` : l'ordre d'affichage ne dépend pas des noms de fichiers.
@@ -37,10 +38,10 @@ const classeTitreSection = 'text-[28px] font-extrabold tracking-[-0.02em] sm:tex
 <BaseLayout titre={`${identite.nom}, ${identite.titre}`} description={identite.phraseDeValeur}>
   <!-- En-tête : nom, métier, phrase de valeur et photo. -->
   <section
-    class="wrap grid items-center gap-12 pb-24 pt-14 md:grid-cols-[1.1fr_0.9fr]"
+    class="wrap grid items-center gap-12 pb-24 pt-14 lg:grid-cols-[1.1fr_0.9fr]"
     aria-labelledby="titre-principal"
   >
-    <div class="flex flex-col gap-5">
+    <div class="entree flex flex-col gap-5">
       <p class="inline-flex items-center gap-2 self-start rounded-full border border-ligne bg-surface px-3.5 py-2 text-sm font-medium">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"></path>
@@ -50,7 +51,7 @@ const classeTitreSection = 'text-[28px] font-extrabold tracking-[-0.02em] sm:tex
       </p>
       <h1
         id="titre-principal"
-        class="text-[42px] font-extrabold leading-[1.05] tracking-[-0.025em] md:text-6xl"
+        class="text-[42px] font-extrabold leading-[1.05] tracking-[-0.025em] sm:text-[52px] lg:text-6xl"
       >
         {identite.nom}
       </h1>
@@ -60,7 +61,7 @@ const classeTitreSection = 'text-[28px] font-extrabold tracking-[-0.02em] sm:tex
       <div class="mt-2 flex flex-wrap gap-3">
         <a
           href="#contact"
-          class="btn inline-flex h-[50px] items-center rounded-full bg-encre px-6 font-semibold text-papier no-underline hover:text-papier"
+          class="btn inline-flex h-[50px] items-center rounded-full bg-accent px-6 font-semibold text-sur-accent no-underline hover:text-sur-accent"
         >
           Me contacter
         </a>
@@ -83,26 +84,35 @@ const classeTitreSection = 'text-[28px] font-extrabold tracking-[-0.02em] sm:tex
 
       <ul class="mt-1 flex gap-2.5">
         <li>
-          <a href={contact.linkedin} {...lienExterne} aria-label="LinkedIn" class="flex h-11 w-11 items-center justify-center rounded-full border border-ligne bg-surface text-encre">
+          <a href={contact.linkedin} {...lienExterne} aria-label="LinkedIn" class="icone-sociale flex h-11 w-11 items-center justify-center rounded-full border border-ligne bg-surface text-encre">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"></rect><path d="M8 10v7M8 7v.01M12 17v-4a2 2 0 0 1 4 0v4M12 10v7"></path></svg>
           </a>
         </li>
         <li>
-          <a href={contact.github} {...lienExterne} aria-label="GitHub" class="flex h-11 w-11 items-center justify-center rounded-full border border-ligne bg-surface text-encre">
+          <a href={contact.github} {...lienExterne} aria-label="GitHub" class="icone-sociale flex h-11 w-11 items-center justify-center rounded-full border border-ligne bg-surface text-encre">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4 1.3-4-2-6-2.5M15 21v-3.5a3 3 0 0 0-.9-2.3c3-.3 6-1.5 6-6.5a5 5 0 0 0-1.4-3.5 4.6 4.6 0 0 0-.1-3.5s-1.1-.3-3.6 1.4a12.4 12.4 0 0 0-6.4 0C6.1 1.4 5 1.7 5 1.7a4.6 4.6 0 0 0-.1 3.5A5 5 0 0 0 3.5 8.7c0 5 3 6.2 6 6.5a3 3 0 0 0-.9 2.3V21"></path></svg>
           </a>
         </li>
         <li>
-          <a href={`mailto:${contact.email}`} aria-label="E-mail" class="flex h-11 w-11 items-center justify-center rounded-full border border-ligne bg-surface text-encre">
+          <a href={`mailto:${contact.email}`} aria-label="E-mail" class="icone-sociale flex h-11 w-11 items-center justify-center rounded-full border border-ligne bg-surface text-encre">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="M3 7l9 6 9-6"></path></svg>
           </a>
         </li>
+        {
+          lienWhatsapp && (
+            <li>
+              <a href={lienWhatsapp} {...lienExterne} aria-label="WhatsApp" class="icone-sociale flex h-11 w-11 items-center justify-center rounded-full border border-ligne bg-surface text-encre">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"></path><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 .8a4 4 0 0 1-1.8-1.8l.8-1-1-2z"></path></svg>
+              </a>
+            </li>
+          )
+        }
       </ul>
     </div>
 
     <!-- Photo : silhouette provisoire tant que le portrait détouré n'est pas prêt. -->
-    <div class="flex justify-center">
-      <div class="relative h-[330px] w-[280px] md:h-[470px] md:w-[400px]">
+    <div class="entree-photo flex justify-center">
+      <div class="relative h-[330px] w-[280px] sm:h-[400px] sm:w-[340px] lg:h-[470px] lg:w-[400px]">
         <svg viewBox="0 0 400 470" width="100%" height="100%" role="img" aria-label={`Photo de ${identite.nom} (provisoire)`} class="absolute inset-0 overflow-visible">
           <defs>
             <clipPath id="decoupe-portrait"><circle cx="200" cy="280" r="180"></circle><rect x="0" y="0" width="400" height="280"></rect></clipPath>
@@ -124,13 +134,14 @@ const classeTitreSection = 'text-[28px] font-extrabold tracking-[-0.02em] sm:tex
   </section>
 
   <!-- Méthode : une vraie séquence, d'où la numérotation et la ligne qui relie les étapes. -->
-  <section id="methode" class="scroll-mt-6 bg-surface" aria-labelledby="titre-methode">
+  <!-- Seule grande surface colorée de la page : la méthode, élément mémorable du site. -->
+  <section id="methode" class="bg-bande text-sur-bande" aria-labelledby="titre-methode">
     <div class="wrap flex flex-col gap-10 py-20">
       <h2 id="titre-methode" class={classeTitreSection}>Ma méthode</h2>
       <ol class="relative grid gap-6 md:grid-cols-3 md:gap-10">
         <!-- Ligne décorative entre le centre du rond 1 et celui du rond 3 (desktop uniquement). -->
         <li
-          class="ligne-methode absolute left-6 top-[23px] hidden h-0.5 w-[calc(66.667%+26.667px)] bg-accent md:block"
+          class="ligne-methode absolute left-6 top-[23px] hidden h-0.5 w-[calc(66.667%+26.667px)] bg-bande-trait md:block"
           aria-hidden="true"
         >
         </li>
@@ -138,17 +149,17 @@ const classeTitreSection = 'text-[28px] font-extrabold tracking-[-0.02em] sm:tex
           methode.map((etape, index) => {
             const derniere = index === methode.length - 1;
             return (
-              <li class="flex flex-col gap-4">
+              <li class:list={['etape-methode relative flex items-start gap-4 md:flex-col', { 'avec-suite': !derniere }]}>
                 <span
                   class:list={[
-                    'relative z-[1] flex h-12 w-12 items-center justify-center rounded-full text-xl font-extrabold',
-                    derniere ? 'bg-accent text-sur-accent' : 'bg-accent-doux text-accent',
+                    'relative z-[1] flex h-12 w-12 flex-none items-center justify-center rounded-full text-xl font-extrabold',
+                    derniere ? 'bg-bande-point text-sur-bande-point' : 'bg-bande text-sur-bande ring-2 ring-inset ring-bande-trait',
                   ]}
                   aria-hidden="true"
                 >
                   {index + 1}
                 </span>
-                <span class="text-xl font-semibold leading-snug">{etape}</span>
+                <span class="pt-2 text-lg font-semibold leading-snug md:pt-0 md:text-xl">{etape}</span>
               </li>
             );
           })
@@ -158,7 +169,7 @@ const classeTitreSection = 'text-[28px] font-extrabold tracking-[-0.02em] sm:tex
   </section>
 
   <!-- Études de cas : un visuel et un texte, en alternance gauche/droite. -->
-  <section id="projets" class="wrap scroll-mt-6 pb-14 pt-24" aria-labelledby="titre-projets">
+  <section id="projets" class="wrap pb-14 pt-24" aria-labelledby="titre-projets">
     <h2 id="titre-projets" class={classeTitreSection}>Études de cas</h2>
     <div class="mt-4">
       {
@@ -203,10 +214,10 @@ const classeTitreSection = 'text-[28px] font-extrabold tracking-[-0.02em] sm:tex
 
   <section class="wrap pb-20 pt-10" aria-labelledby="titre-realisations">
     <h2 id="titre-realisations" class="text-[26px] font-extrabold">Autres réalisations</h2>
-    <ul class="mt-5 grid gap-x-12 md:grid-cols-2">
+    <ul class="cascade realisations mt-5 grid gap-x-12 md:grid-cols-2" style="--pas: 70ms">
       {
-        autresRealisations.map((realisation) => (
-          <li class="flex flex-col gap-1 border-b border-ligne py-4">
+        autresRealisations.map((realisation, rang) => (
+          <li class="cascade-el relative flex flex-col gap-1 py-4" style={`--rang: ${rang}`}>
             <span class="text-sm text-encre-douce">{realisation.contexte}</span>
             <span class="font-medium leading-normal">{realisation.description}</span>
           </li>
@@ -218,14 +229,16 @@ const classeTitreSection = 'text-[28px] font-extrabold tracking-[-0.02em] sm:tex
   <section class="bg-surface" aria-labelledby="titre-competences">
     <div class="wrap flex flex-col gap-8 py-20">
       <h2 id="titre-competences" class={classeTitreSection}>Compétences</h2>
-      <div class="grid gap-8 md:grid-cols-3">
+      <div class="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
         {
           competences.map((groupe) => (
             <div class="flex flex-col gap-3.5">
               <h3 class="text-lg font-bold">{groupe.domaine}</h3>
-              <ul class="flex flex-wrap gap-2 text-sm font-medium">
-                {groupe.elements.map((element) => (
-                  <li class="rounded-full border border-ligne px-3 py-[7px]">{element}</li>
+              <ul class="cascade flex flex-wrap gap-2 text-sm font-medium">
+                {groupe.elements.map((element, rang) => (
+                  <li class="cascade-el rounded-full bg-accent-doux px-3 py-[7px]" style={`--rang: ${rang}`}>
+                    {element}
+                  </li>
                 ))}
               </ul>
             </div>
@@ -235,7 +248,7 @@ const classeTitreSection = 'text-[28px] font-extrabold tracking-[-0.02em] sm:tex
     </div>
   </section>
 
-  <section id="parcours" class="wrap scroll-mt-6 pb-[88px] pt-24" aria-labelledby="titre-parcours">
+  <section id="parcours" class="wrap pb-[88px] pt-24" aria-labelledby="titre-parcours">
     <h2 id="titre-parcours" class={classeTitreSection}>Parcours</h2>
     <div class="mt-9 grid gap-14 md:grid-cols-2">
       <div>
@@ -243,7 +256,7 @@ const classeTitreSection = 'text-[28px] font-extrabold tracking-[-0.02em] sm:tex
         <ol>
           {
             experiences.map((etape, index) => (
-              <li class:list={['relative border-l-2 border-ligne pl-7', index < experiences.length - 1 ? 'pb-7' : 'pb-1']}>
+              <li class:list={['etape-parcours relative border-l-2 border-ligne pl-7', index < experiences.length - 1 ? 'pb-7' : 'pb-1']}>
                 <span
                   class:list={[
                     'absolute -left-[7px] top-1 h-3 w-3 rounded-full',
@@ -264,7 +277,7 @@ const classeTitreSection = 'text-[28px] font-extrabold tracking-[-0.02em] sm:tex
         <ol>
           {
             formationsVerifiees.map((etape) => (
-              <li class="relative border-l-2 border-ligne pb-7 pl-7">
+              <li class="etape-parcours relative border-l-2 border-ligne pb-7 pl-7">
                 <span class="absolute -left-[7px] top-1 h-3 w-3 rounded-full border-2 border-accent bg-surface" aria-hidden="true" />
                 <p class="mb-1 text-sm text-encre-douce">{etape.periode}</p>
                 <p class="mb-1.5 font-bold">{etape.intitule}</p>
@@ -272,7 +285,7 @@ const classeTitreSection = 'text-[28px] font-extrabold tracking-[-0.02em] sm:tex
               </li>
             ))
           }
-          <li class="relative border-l-2 border-ligne pb-1 pl-7">
+          <li class="etape-parcours relative border-l-2 border-ligne pb-1 pl-7">
             <span class="absolute -left-[7px] top-1 h-3 w-3 rounded-full bg-accent" aria-hidden="true" />
             <p class="mb-1 text-sm text-encre-douce">Novembre 2026</p>
             <p class="mb-1.5 font-bold">{certification.libelle}</p>
@@ -285,3 +298,10 @@ const classeTitreSection = 'text-[28px] font-extrabold tracking-[-0.02em] sm:tex
 
   <Contact />
 </BaseLayout>
+
+
+<script>
+  import { animerCascades } from '../scripts/cascade';
+
+  animerCascades();
+</script>

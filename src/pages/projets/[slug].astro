@@ -31,7 +31,7 @@ const { titre, contexte, role, statut, stack, resume } = projet.data;
 
 <BaseLayout titre={`${titre}, étude de cas`} description={resume}>
   <article>
-    <header class="wrap flex flex-col gap-5 pb-10 pt-12">
+    <header class="entree wrap flex flex-col gap-5 pb-10 pt-12">
       <a
         href="/#projets"
         class="inline-flex min-h-11 items-center gap-2 self-start text-[15px] font-semibold text-encre-douce no-underline"
@@ -93,7 +93,7 @@ const { titre, contexte, role, statut, stack, resume } = projet.data;
           <span class="text-sm text-encre-douce">Étude suivante</span>
           <span class="text-[22px] font-bold leading-snug">{suivant.data.titre}</span>
         </span>
-        <svg class="flex-none" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+        <svg class="fleche-suivant flex-none" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
       </a>
     </nav>
   </article>
@@ -130,8 +130,17 @@ const { titre, contexte, role, statut, stack, resume } = projet.data;
   .suivant:hover {
     background: var(--accent-doux);
   }
+  /* La flèche avance légèrement vers la droite : invitation à continuer la lecture. */
+  .fleche-suivant {
+    transition: transform 0.25s ease;
+  }
+  .suivant:hover .fleche-suivant,
+  .suivant:focus-visible .fleche-suivant {
+    transform: translateX(4px);
+  }
   @media (prefers-reduced-motion: reduce) {
-    .suivant {
+    .suivant,
+    .fleche-suivant {
       transition: none;
     }
   }
@@ -139,6 +148,9 @@ const { titre, contexte, role, statut, stack, resume } = projet.data;
 
 <script>
   import { rendreSchemas } from '../../scripts/schemas';
+  import { animerCascades } from '../../scripts/cascade';
+
+  animerCascades();
 
   rendreSchemas().catch((erreur: unknown) => {
     // Aucune erreur silencieuse : le texte source du schéma reste affiché, et l'erreur est tracée.

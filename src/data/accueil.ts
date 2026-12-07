@@ -10,6 +10,11 @@ export interface Contact {
   email: string;
   linkedin: string;
   github: string;
+  /**
+   * Numéro WhatsApp au format international, chiffres seuls (ex. « 229XXXXXXXXXX »).
+   * `null` = pas encore fourni : le lien n'est pas affiché.
+   */
+  whatsapp: string | null;
 }
 
 export interface Realisation {
@@ -53,7 +58,13 @@ export const contact: Contact = {
   email: 'issoabdulhamidhassan@gmail.com',
   linkedin: 'https://www.linkedin.com/in/abdul-hamid-hassan-isso-74521326a',
   github: 'https://github.com/ISSOABDUL',
+  whatsapp: '2290195687300',
 };
+
+/** Lien de conversation WhatsApp (wa.me), ou `null` si aucun numéro n'est renseigné. */
+export const lienWhatsapp: string | null = contact.whatsapp
+  ? `https://wa.me/${contact.whatsapp.replace(/\D/g, '')}`
+  : null;
 
 /** Les 3 étapes qui résument la méthode de travail, affichées en ouverture. */
 export const methode: string[] = [
