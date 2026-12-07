@@ -1,4 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <rect width="32" height="32" rx="6" fill="#0b6e79"/>
-  <text x="16" y="21.5" font-family="Arial, sans-serif" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle">AH</text>
+  <!-- Anneau : reprend le cercle tracé autour de la photo de l'en-tête. -->
+  <circle cx="16" cy="16" r="13.5" fill="#e3f0f1"/>
+  <path d="M16 1.5 A14.5 14.5 0 1 1 3.4 23.2" fill="none" stroke="#0b6e79" stroke-width="2.4" stroke-linecap="round"/>
+  <text x="16" y="20.6" font-family="'Plus Jakarta Sans', Arial, sans-serif" font-size="12" font-weight="800" fill="#0b6e79" text-anchor="middle" letter-spacing="-0.3">AH</text>
 </svg>
