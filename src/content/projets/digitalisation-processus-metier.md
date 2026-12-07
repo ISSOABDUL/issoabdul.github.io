@@ -47,7 +47,7 @@ flowchart LR
 - Plusieurs centaines de recommandations reprises et suivies dans les applications.
 - Exports automatiques, fin des erreurs de saisie et des allers-retours.
 - Retours très positifs des auditeurs et des entités auditées sur le gain de temps.
-- Livré dans les délais d'une mission de 15 mois. Mise en service progressive depuis septembre 2026.
+- Livré dans les délais d'un projet de 15 mois. Mise en service progressive depuis septembre 2026.
 
 ## Ce que j'ai appris
 

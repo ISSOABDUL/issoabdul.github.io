@@ -1,0 +1,45 @@
+---
+/**
+ * Visuel illustratif d'une étude de cas : une interface schématique, aux données fictives.
+ * Purement décoratif (aria-hidden) : le texte à côté porte toute l'information.
+ * À remplacer plus tard par des captures anonymisées des vraies applications.
+ */
+interface Props {
+  /** Identifiant de l'étude de cas (nom du fichier Markdown). */
+  id: string;
+  /** Version agrandie, en ouverture de la page de l'étude de cas. */
+  grand?: boolean;
+}
+
+const { id, grand = false } = Astro.props;
+---
+
+{id === 'digitalisation-processus-metier' && (
+  <div class:list={["visuel", grand && "visuel-grand"]} aria-hidden="true" style="display: flex"><div style="width: 52px; background: var(--papier); border-right: 1px solid var(--ligne); display: flex; flex-direction: column; align-items: center; gap: 12px; padding-top: 18px"><span style="width: 22px; height: 22px; border-radius: 6px; background: var(--ligne)"></span><span style="width: 22px; height: 22px; border-radius: 6px; background: var(--accent)"></span><span style="width: 22px; height: 22px; border-radius: 6px; background: var(--ligne)"></span></div><div style="flex: 1; min-width: 0; padding: 22px; display: flex; flex-direction: column; gap: 16px"><div style="display: flex; justify-content: space-between; align-items: center"><span style="font-size: 14px; font-weight: 700">Recommandations d'audit</span><span style="padding: 6px 12px; border-radius: 999px; background: var(--encre); color: var(--papier); font-size: 11px; font-weight: 600">Nouvelle</span></div><div style="border: 1px solid var(--ligne); border-radius: 10px; overflow: hidden"><div style="padding: 9px 14px; background: var(--papier); font-size: 11px; font-weight: 600; color: var(--encre-douce)">Recommandation</div><div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 11px 14px; border-top: 1px solid var(--ligne)"><span style="height: 7px; width: 62%; border-radius: 4px; background: var(--ligne)"></span><span style="padding: 2px 9px; border-radius: 999px; background: var(--accent-doux); font-size: 11px; font-weight: 600">Mise en œuvre</span></div><div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 11px 14px; border-top: 1px solid var(--ligne)"><span style="height: 7px; width: 48%; border-radius: 4px; background: var(--ligne)"></span><span style="padding: 2px 9px; border-radius: 999px; border: 1px solid var(--ligne); font-size: 11px; font-weight: 600">En cours</span></div><div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 11px 14px; border-top: 1px solid var(--ligne)"><span style="height: 7px; width: 70%; border-radius: 4px; background: var(--ligne)"></span><span style="padding: 2px 9px; border-radius: 999px; border: 1px solid var(--ligne); font-size: 11px; font-weight: 600">En cours</span></div><div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 11px 14px; border-top: 1px solid var(--ligne)"><span style="height: 7px; width: 54%; border-radius: 4px; background: var(--ligne)"></span><span style="padding: 2px 9px; border-radius: 999px; background: var(--accent-doux); font-size: 11px; font-weight: 600">Mise en œuvre</span></div><div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 11px 14px; border-top: 1px solid var(--ligne)"><span style="height: 7px; width: 40%; border-radius: 4px; background: var(--ligne)"></span><span style="padding: 2px 9px; border-radius: 999px; border: 1px solid var(--ligne); font-size: 11px; font-weight: 600">En cours</span></div></div></div></div>
+)}
+{id === 'classification-confidentialite' && (
+  <div class:list={["visuel", grand && "visuel-grand"]} aria-hidden="true" style="background: var(--papier); display: flex; align-items: center; justify-content: center; padding: 24px; box-sizing: border-box"><div style="width: 100%; max-width: 340px; background: var(--surface); border: 1px solid var(--ligne); border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 12px"><span style="font-size: 15px; font-weight: 700">Charger un document</span><div style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: var(--papier); border-radius: 10px; font-size: 12px; color: var(--encre-douce)"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"></path><path d="M14 3v4h4"></path></svg>Note_de_service.docx</div><span style="font-size: 12px; font-weight: 600; color: var(--encre-douce)">Niveau de confidentialité</span><div style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--ligne); border-radius: 10px; font-size: 13px; font-weight: 500"><span style="width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--ligne); box-sizing: border-box"></span>Ensemble des agents</div><div style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--accent); border-radius: 10px; font-size: 13px; font-weight: 500"><span style="width: 16px; height: 16px; border-radius: 50%; border: 5px solid var(--accent); box-sizing: border-box"></span>Service concerné</div><div style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--ligne); border-radius: 10px; font-size: 13px; font-weight: 500"><span style="width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--ligne); box-sizing: border-box"></span>Direction</div><span style="align-self: flex-end; padding: 8px 16px; border-radius: 999px; background: var(--encre); color: var(--papier); font-size: 12px; font-weight: 600">Charger</span></div></div>
+)}
+{id === 'intranet-multi-sites' && (
+  <div class:list={["visuel", grand && "visuel-grand"]} aria-hidden="true" style="display: flex; flex-direction: column"><div style="display: flex; justify-content: space-between; align-items: center; padding: 14px 20px; border-bottom: 1px solid var(--ligne)"><span style="font-size: 13px; font-weight: 700">Intranet</span><span style="width: 140px; height: 26px; border-radius: 999px; background: var(--papier); border: 1px solid var(--ligne)"></span></div><div style="padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; flex: 1"><div style="height: 70px; border-radius: 12px; background: var(--accent-doux); display: flex; align-items: flex-end; padding: 12px; box-sizing: border-box"><span style="height: 8px; width: 45%; border-radius: 4px; background: var(--accent); opacity: .6"></span></div><div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px"><div style="padding: 12px; border: 1px solid var(--ligne); border-radius: 10px; display: flex; flex-direction: column; gap: 8px"><span style="width: 18px; height: 18px; border-radius: 5px; background: var(--accent)"></span><span style="font-size: 11px; font-weight: 600">Direction</span></div><div style="padding: 12px; border: 1px solid var(--ligne); border-radius: 10px; display: flex; flex-direction: column; gap: 8px"><span style="width: 18px; height: 18px; border-radius: 5px; background: var(--accent-doux)"></span><span style="font-size: 11px; font-weight: 600">Ressources humaines</span></div><div style="padding: 12px; border: 1px solid var(--ligne); border-radius: 10px; display: flex; flex-direction: column; gap: 8px"><span style="width: 18px; height: 18px; border-radius: 5px; background: var(--accent-doux)"></span><span style="font-size: 11px; font-weight: 600">Finances</span></div><div style="padding: 12px; border: 1px solid var(--ligne); border-radius: 10px; display: flex; flex-direction: column; gap: 8px"><span style="width: 18px; height: 18px; border-radius: 5px; background: var(--accent-doux)"></span><span style="font-size: 11px; font-weight: 600">Juridique</span></div><div style="padding: 12px; border: 1px solid var(--ligne); border-radius: 10px; display: flex; flex-direction: column; gap: 8px"><span style="width: 18px; height: 18px; border-radius: 5px; background: var(--accent-doux)"></span><span style="font-size: 11px; font-weight: 600">Communication</span></div><div style="padding: 12px; border: 1px solid var(--ligne); border-radius: 10px; display: flex; flex-direction: column; gap: 8px"><span style="width: 18px; height: 18px; border-radius: 5px; background: var(--accent-doux)"></span><span style="font-size: 11px; font-weight: 600">Informatique</span></div></div></div></div>
+)}
+
+<style>
+  .visuel {
+    background: var(--surface);
+    border: 1px solid var(--ligne);
+    border-radius: 20px;
+    overflow: hidden;
+    height: 340px;
+    box-sizing: border-box;
+  }
+  .visuel-grand {
+    height: 440px;
+  }
+  @media (max-width: 860px) {
+    .visuel,
+    .visuel-grand {
+      height: 260px;
+    }
+  }
+</style>

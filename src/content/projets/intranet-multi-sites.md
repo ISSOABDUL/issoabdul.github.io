@@ -44,6 +44,6 @@ L'adoption par des utilisateurs peu habitués à SharePoint. J'ai produit des su
 
 ## Ce que j'ai appris
 
-- L'écosystème Microsoft 365, découvert lors de cette première mission.
+- L'écosystème Microsoft 365, découvert lors de ce premier projet.
 - Concevoir et animer une formation de formateurs, et prendre la parole devant des cadres.
 - Un projet technique ne réussit que si les utilisateurs l'adoptent : la formation fait partie de la livraison.

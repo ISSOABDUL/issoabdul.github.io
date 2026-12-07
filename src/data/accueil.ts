@@ -45,7 +45,7 @@ export const identite = {
  * Une fois le PDF déposé dans /public, passer la valeur à `true`.
  */
 export const cv = {
-  disponible: false,
+  disponible: true,
   chemin: '/cv-abdul-hamid-isso.pdf',
 } as const;
 
@@ -134,7 +134,7 @@ export const experiences: EtapeParcours[] = [
     organisation: 'Iokeo',
     intitule: 'Ingénieur logiciel',
     detail:
-      'Missions de digitalisation pour une administration publique et un établissement public.',
+      'Projets de digitalisation pour une administration publique et un établissement public.',
   },
   {
     periode: 'Oct. 2024 – févr. 2025',

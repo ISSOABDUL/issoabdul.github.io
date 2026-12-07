@@ -1,0 +1,31 @@
+---
+/**
+ * Bloc de contact, commun à l'accueil et aux études de cas.
+ * Ton neutre de candidat : on propose d'échanger, on ne vend pas un service.
+ */
+import { contact } from '../data/accueil';
+
+const lienExterne = { target: '_blank', rel: 'noopener noreferrer' } as const;
+---
+
+<section id="contact" class="wrap scroll-mt-6 pb-[72px] pt-6" aria-labelledby="titre-contact">
+  <div class="flex flex-wrap items-start justify-between gap-8 border-t border-ligne pt-14">
+    <div class="flex max-w-[520px] flex-col gap-3">
+      <h2 id="titre-contact" class="text-[28px] font-extrabold tracking-[-0.02em] sm:text-4xl">Me contacter</h2>
+      <p class="text-lg leading-relaxed text-encre-douce">Pour échanger sur un poste ou un projet d'équipe.</p>
+    </div>
+    <ul class="flex flex-col gap-1 text-lg">
+      <li>
+        <a href={`mailto:${contact.email}`} class="inline-flex min-h-11 items-center font-semibold text-encre underline-offset-[5px]">
+          {contact.email}
+        </a>
+      </li>
+      <li>
+        <a href={contact.linkedin} {...lienExterne} class="inline-flex min-h-11 items-center text-encre underline-offset-[5px]">LinkedIn</a>
+      </li>
+      <li>
+        <a href={contact.github} {...lienExterne} class="inline-flex min-h-11 items-center text-encre underline-offset-[5px]">GitHub</a>
+      </li>
+    </ul>
+  </div>
+</section>

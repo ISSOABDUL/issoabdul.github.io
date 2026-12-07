@@ -7,6 +7,8 @@
 import { getCollection, render } from 'astro:content';
 import type { CollectionEntry } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import VisuelProjet from '../../components/VisuelProjet.astro';
+import Contact from '../../components/Contact.astro';
 
 export async function getStaticPaths() {
   const projets = (await getCollection('projets')).sort((a, b) => a.data.ordre - b.data.ordre);
@@ -27,51 +29,113 @@ const { Content } = await render(projet);
 const { titre, contexte, role, statut, stack, resume } = projet.data;
 ---
 
-<BaseLayout titre={`${titre} · Étude de cas`} description={resume}>
-  <article class="pb-8 pt-10 sm:pt-14">
-    <p><a href="/#projets">Retour aux études de cas</a></p>
-
-    <h1 class="mt-6 max-w-[24ch] text-[clamp(1.85rem,4.4vw,2.9rem)] font-[680] leading-[1.1] tracking-[-0.02em]">
-      {titre}
-    </h1>
-    <p class="mt-4 max-w-[62ch] text-lg text-encre-douce">{resume}</p>
+<BaseLayout titre={`${titre}, étude de cas`} description={resume}>
+  <article>
+    <header class="wrap flex flex-col gap-5 pb-10 pt-12">
+      <a
+        href="/#projets"
+        class="inline-flex min-h-11 items-center gap-2 self-start text-[15px] font-semibold text-encre-douce no-underline"
+      >
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
+        Toutes les études de cas
+      </a>
+      <p class="inline-flex items-center gap-2 self-start rounded-full border border-ligne bg-surface px-3.5 py-2 text-sm font-semibold">
+        <span class="h-2 w-2 rounded-full bg-accent" aria-hidden="true"></span>
+        {statut}
+      </p>
+      <h1 class="max-w-[18ch] text-4xl font-extrabold leading-[1.06] tracking-[-0.025em] md:text-[56px]">
+        {titre}
+      </h1>
+      <p class="max-w-[62ch] text-lg leading-relaxed text-encre-douce md:text-xl">{resume}</p>
+    </header>
 
     <!-- Fiche d'identité du projet : les 4 informations qu'un recruteur cherche en premier. -->
-    <dl class="mt-8 grid gap-x-8 gap-y-4 border-y border-ligne py-6 sm:grid-cols-2">
-      <div>
-        <dt class="text-sm text-encre-douce">Contexte</dt>
-        <dd class="font-medium">{contexte}</dd>
-      </div>
-      <div>
-        <dt class="text-sm text-encre-douce">Mon rôle</dt>
-        <dd class="font-medium">{role}</dd>
-      </div>
-      <div>
-        <dt class="text-sm text-encre-douce">Statut</dt>
-        <dd class="font-medium text-accent">{statut}</dd>
-      </div>
-      <div>
-        <dt class="text-sm text-encre-douce">Stack</dt>
-        <dd>
-          <ul class="mt-1 flex flex-wrap gap-2">
-            {stack.map((outil) => <li class="rounded bg-accent-doux px-2 py-0.5 text-sm">{outil}</li>)}
-          </ul>
-        </dd>
-      </div>
-    </dl>
+    <div class="wrap pb-12">
+      <dl class="fiche grid overflow-hidden rounded-[20px] border border-ligne bg-surface grid-cols-2 lg:grid-cols-4">
+        <div>
+          <dt class="mb-1.5 text-sm text-encre-douce">Contexte</dt>
+          <dd class="font-semibold leading-snug">{contexte}</dd>
+        </div>
+        <div>
+          <dt class="mb-1.5 text-sm text-encre-douce">Mon rôle</dt>
+          <dd class="font-semibold leading-snug">{role}</dd>
+        </div>
+        <div>
+          <dt class="mb-1.5 text-sm text-encre-douce">Statut</dt>
+          <dd class="font-semibold leading-snug">{statut}</dd>
+        </div>
+        <div>
+          <dt class="mb-2 text-sm text-encre-douce">Stack</dt>
+          <dd>
+            <ul class="flex flex-wrap gap-1.5 text-[13px] font-medium">
+              {stack.map((outil) => <li class="rounded-full bg-accent-doux px-2.5 py-1">{outil}</li>)}
+            </ul>
+          </dd>
+        </div>
+      </dl>
+    </div>
 
-    <div class="contenu">
+    <figure class="wrap flex flex-col gap-3 pb-6">
+      <VisuelProjet id={projet.id} grand />
+      <figcaption class="text-sm text-encre-douce">Illustration : interface et données fictives.</figcaption>
+    </figure>
+
+    <div class="contenu mx-auto max-w-[768px] px-6 pb-10 pt-14">
       <Content />
     </div>
 
-    <nav class="mt-16 border-t border-ligne pt-6" aria-label="Étude de cas suivante">
-      <p class="text-sm text-encre-douce">Étude de cas suivante</p>
-      <a href={`/projets/${suivant.id}/`} class="mt-1 inline-block text-xl font-semibold">
-        {suivant.data.titre}
+    <nav class="mx-auto max-w-[768px] px-6 pb-16" aria-label="Étude de cas suivante">
+      <a
+        href={`/projets/${suivant.id}/`}
+        class="suivant flex items-center justify-between gap-6 rounded-[20px] border border-ligne bg-surface px-8 py-7 text-encre no-underline"
+      >
+        <span class="flex flex-col gap-1.5">
+          <span class="text-sm text-encre-douce">Étude suivante</span>
+          <span class="text-[22px] font-bold leading-snug">{suivant.data.titre}</span>
+        </span>
+        <svg class="flex-none" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
       </a>
     </nav>
   </article>
+
+  <Contact />
 </BaseLayout>
+
+<style>
+  /* Cases de la fiche séparées par des filets, sans cartes empilées. */
+  .fiche > div {
+    padding: 22px 24px;
+    border-left: 1px solid var(--ligne);
+  }
+  .fiche > div:nth-child(odd) {
+    border-left: 0;
+  }
+  .fiche > div:nth-child(n + 3) {
+    border-top: 1px solid var(--ligne);
+  }
+  @media (min-width: 1024px) {
+    .fiche > div:nth-child(odd) {
+      border-left: 1px solid var(--ligne);
+    }
+    .fiche > div:first-child {
+      border-left: 0;
+    }
+    .fiche > div:nth-child(n + 3) {
+      border-top: 0;
+    }
+  }
+  .suivant {
+    transition: background-color 0.25s ease;
+  }
+  .suivant:hover {
+    background: var(--accent-doux);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .suivant {
+      transition: none;
+    }
+  }
+</style>
 
 <script>
   import { rendreSchemas } from '../../scripts/schemas';

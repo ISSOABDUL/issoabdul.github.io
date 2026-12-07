@@ -2,11 +2,13 @@
 /**
  * Page d'accueil. Ordre des sections pensé pour un recruteur pressé :
  * 1. qui je suis et ce que j'apporte (en 5 secondes),
- * 2. les preuves (études de cas),
+ * 2. la méthode, puis les preuves (études de cas),
  * 3. le reste du parcours, puis le contact.
  */
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import VisuelProjet from '../components/VisuelProjet.astro';
+import Contact from '../components/Contact.astro';
 import {
   identite,
   cv,
@@ -24,188 +26,262 @@ const projets = (await getCollection('projets')).sort((a, b) => a.data.ordre - b
 
 // Les lignes dont la date n'est pas vérifiée (`periode: null`) ne sont pas publiées.
 const formationsVerifiees = formations.filter((etape) => etape.periode !== null);
+
+// Sur l'accueil, 5 technologies au plus par projet : la liste complète est sur la page du projet.
+const MAX_TECHNOLOGIES_ACCUEIL = 5;
+
+const lienExterne = { target: '_blank', rel: 'noopener noreferrer' } as const;
+const classeTitreSection = 'text-[28px] font-extrabold tracking-[-0.02em] sm:text-4xl';
 ---
 
-<BaseLayout titre={`${identite.nom} · ${identite.titre}`} description={identite.phraseDeValeur}>
-  <!-- En-tête : la phrase de valeur est l'élément le plus visible de la page. -->
-  <section class="pb-16 pt-14 sm:pt-20" aria-labelledby="titre-principal">
-    <p class="text-encre-douce">{identite.titre}, {identite.ville}</p>
-    <h1
-      id="titre-principal"
-      class="mt-4 max-w-[22ch] text-[clamp(2rem,5.2vw,3.5rem)] font-[680] leading-[1.08] tracking-[-0.025em]"
-    >
-      {identite.phraseDeValeur}
-    </h1>
+<BaseLayout titre={`${identite.nom}, ${identite.titre}`} description={identite.phraseDeValeur}>
+  <!-- En-tête : nom, métier, phrase de valeur et photo. -->
+  <section
+    class="wrap grid items-center gap-12 pb-24 pt-14 md:grid-cols-[1.1fr_0.9fr]"
+    aria-labelledby="titre-principal"
+  >
+    <div class="flex flex-col gap-5">
+      <p class="inline-flex items-center gap-2 self-start rounded-full border border-ligne bg-surface px-3.5 py-2 text-sm font-medium">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"></path>
+          <circle cx="12" cy="9.5" r="2.5"></circle>
+        </svg>
+        {identite.ville}
+      </p>
+      <h1
+        id="titre-principal"
+        class="text-[42px] font-extrabold leading-[1.05] tracking-[-0.025em] md:text-6xl"
+      >
+        {identite.nom}
+      </h1>
+      <p class="text-[22px] font-semibold leading-snug">{identite.titre}</p>
+      <p class="max-w-[52ch] text-lg leading-relaxed text-encre-douce">{identite.phraseDeValeur}</p>
 
-    <div class="mt-9 flex flex-wrap gap-3">
-      <a
-        href="#contact"
-        class="rounded-md bg-accent px-5 py-3 font-semibold text-papier no-underline hover:opacity-90"
-      >
-        Me contacter
-      </a>
-      {
-        cv.disponible && (
-          <a
-            href={cv.chemin}
-            download
-            class="rounded-md border border-encre px-5 py-3 font-semibold text-encre no-underline hover:border-accent hover:text-accent"
-          >
-            Télécharger mon CV
+      <div class="mt-2 flex flex-wrap gap-3">
+        <a
+          href="#contact"
+          class="btn inline-flex h-[50px] items-center rounded-full bg-encre px-6 font-semibold text-papier no-underline hover:text-papier"
+        >
+          Me contacter
+        </a>
+        {
+          cv.disponible && (
+            <a
+              href={cv.chemin}
+              download
+              class="btn inline-flex h-[50px] items-center gap-2 rounded-full border border-ligne bg-surface px-[22px] font-semibold text-encre no-underline"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M6 3h8l4 4v14H6z" />
+                <path d="M14 3v4h4" />
+              </svg>
+              Télécharger mon CV
+            </a>
+          )
+        }
+      </div>
+
+      <ul class="mt-1 flex gap-2.5">
+        <li>
+          <a href={contact.linkedin} {...lienExterne} aria-label="LinkedIn" class="flex h-11 w-11 items-center justify-center rounded-full border border-ligne bg-surface text-encre">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"></rect><path d="M8 10v7M8 7v.01M12 17v-4a2 2 0 0 1 4 0v4M12 10v7"></path></svg>
           </a>
-        )
-      }
-      <a
-        href="#projets"
-        class="rounded-md px-5 py-3 font-semibold text-encre underline decoration-ligne underline-offset-4 hover:decoration-accent"
-      >
-        Voir les études de cas
-      </a>
+        </li>
+        <li>
+          <a href={contact.github} {...lienExterne} aria-label="GitHub" class="flex h-11 w-11 items-center justify-center rounded-full border border-ligne bg-surface text-encre">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4 1.3-4-2-6-2.5M15 21v-3.5a3 3 0 0 0-.9-2.3c3-.3 6-1.5 6-6.5a5 5 0 0 0-1.4-3.5 4.6 4.6 0 0 0-.1-3.5s-1.1-.3-3.6 1.4a12.4 12.4 0 0 0-6.4 0C6.1 1.4 5 1.7 5 1.7a4.6 4.6 0 0 0-.1 3.5A5 5 0 0 0 3.5 8.7c0 5 3 6.2 6 6.5a3 3 0 0 0-.9 2.3V21"></path></svg>
+          </a>
+        </li>
+        <li>
+          <a href={`mailto:${contact.email}`} aria-label="E-mail" class="flex h-11 w-11 items-center justify-center rounded-full border border-ligne bg-surface text-encre">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="M3 7l9 6 9-6"></path></svg>
+          </a>
+        </li>
+      </ul>
     </div>
 
-    <!-- Méthode : c'est une vraie séquence, d'où la numérotation et la ligne qui relie les étapes. -->
-    <ol class="mt-14 grid gap-6 border-t border-ligne pt-6 sm:grid-cols-3 sm:gap-8" aria-label="Ma méthode">
-      {
-        methode.map((etape, index) => (
-          <li class="flex gap-3">
-            <span
-              class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent-doux text-sm font-bold text-accent"
-              aria-hidden="true"
-            >
-              {index + 1}
-            </span>
-            <span class="font-medium leading-snug">{etape}</span>
-          </li>
-        ))
-      }
-    </ol>
+    <!-- Photo : silhouette provisoire tant que le portrait détouré n'est pas prêt. -->
+    <div class="flex justify-center">
+      <div class="relative h-[330px] w-[280px] md:h-[470px] md:w-[400px]">
+        <svg viewBox="0 0 400 470" width="100%" height="100%" role="img" aria-label={`Photo de ${identite.nom} (provisoire)`} class="absolute inset-0 overflow-visible">
+          <defs>
+            <clipPath id="decoupe-portrait"><circle cx="200" cy="280" r="180"></circle><rect x="0" y="0" width="400" height="280"></rect></clipPath>
+          </defs>
+          <circle cx="200" cy="280" r="196" fill="none" stroke-width="1.5" stroke-dasharray="4 6" style="stroke: var(--encre-douce)"></circle>
+          <path class="anneau" d="M 200 84 A 196 196 0 1 1 18 352" fill="none" stroke-width="3" stroke-linecap="round" style="stroke: var(--accent)"></path>
+          <circle cx="200" cy="280" r="180" style="fill: var(--accent-doux)"></circle>
+          <g clip-path="url(#decoupe-portrait)" style="fill: var(--encre-douce); opacity: 0.28">
+            <circle cx="200" cy="150" r="74"></circle>
+            <path d="M56 470c8-120 70-196 144-196s136 76 144 196z"></path>
+          </g>
+        </svg>
+        <p class="absolute -right-2 bottom-10 inline-flex items-center gap-2 rounded-full border border-ligne bg-surface px-4 py-2.5 text-sm font-semibold">
+          <span class="h-2.5 w-2.5 rounded-full bg-accent" aria-hidden="true"></span>
+          {projets.length} projets en production
+        </p>
+      </div>
+    </div>
   </section>
 
-  <!-- Études de cas : des lignes séparées par des filets plutôt que des cartes identiques. -->
-  <section id="projets" class="scroll-mt-6 py-12" aria-labelledby="titre-projets">
-    <h2 id="titre-projets" class="text-[1.75rem] font-[680] tracking-[-0.015em]">Études de cas</h2>
-    <p class="mt-2 max-w-[60ch] text-encre-douce">
-      Trois projets livrés et en production, décrits sans nom de client ni donnée interne.
-    </p>
+  <!-- Méthode : une vraie séquence, d'où la numérotation et la ligne qui relie les étapes. -->
+  <section id="methode" class="scroll-mt-6 bg-surface" aria-labelledby="titre-methode">
+    <div class="wrap flex flex-col gap-10 py-20">
+      <h2 id="titre-methode" class={classeTitreSection}>Ma méthode</h2>
+      <ol class="relative grid gap-6 md:grid-cols-3 md:gap-10">
+        <!-- Ligne décorative entre le centre du rond 1 et celui du rond 3 (desktop uniquement). -->
+        <li
+          class="ligne-methode absolute left-6 top-[23px] hidden h-0.5 w-[calc(66.667%+26.667px)] bg-accent md:block"
+          aria-hidden="true"
+        >
+        </li>
+        {
+          methode.map((etape, index) => {
+            const derniere = index === methode.length - 1;
+            return (
+              <li class="flex flex-col gap-4">
+                <span
+                  class:list={[
+                    'relative z-[1] flex h-12 w-12 items-center justify-center rounded-full text-xl font-extrabold',
+                    derniere ? 'bg-accent text-sur-accent' : 'bg-accent-doux text-accent',
+                  ]}
+                  aria-hidden="true"
+                >
+                  {index + 1}
+                </span>
+                <span class="text-xl font-semibold leading-snug">{etape}</span>
+              </li>
+            );
+          })
+        }
+      </ol>
+    </div>
+  </section>
 
-    <ul class="mt-8 border-t border-ligne">
+  <!-- Études de cas : un visuel et un texte, en alternance gauche/droite. -->
+  <section id="projets" class="wrap scroll-mt-6 pb-14 pt-24" aria-labelledby="titre-projets">
+    <h2 id="titre-projets" class={classeTitreSection}>Études de cas</h2>
+    <div class="mt-4">
       {
-        projets.map((projet) => (
-          <li class="border-b border-ligne">
-            <a
-              href={`/projets/${projet.id}/`}
-              class="group grid gap-x-10 gap-y-3 py-7 text-encre no-underline md:grid-cols-[1fr_16rem]"
-            >
-              <div>
-                <h3 class="text-xl font-semibold leading-snug group-hover:text-accent group-hover:underline">
+        projets.map((projet, index) => (
+          <article class="etude grid items-center gap-6 py-6 md:grid-cols-[1.15fr_0.85fr] md:gap-14 md:py-10">
+            <div class:list={[index % 2 === 1 && 'md:order-2']}>
+              <VisuelProjet id={projet.id} />
+            </div>
+            <div class="flex flex-col gap-3.5">
+              <p class="text-sm text-encre-douce">{projet.data.contexte}</p>
+              <h3 class="text-2xl font-extrabold leading-tight tracking-[-0.015em] md:text-[28px]">
+                <a href={`/projets/${projet.id}/`} class="text-encre">
                   {projet.data.titre}
-                </h3>
-                <p class="mt-2 max-w-[62ch] text-encre-douce">{projet.data.resume}</p>
-              </div>
-              <dl class="grid content-start gap-2 text-sm">
-                <div>
-                  <dt class="sr-only">Contexte</dt>
-                  <dd class="font-medium">{projet.data.contexte}</dd>
-                </div>
-                <div>
-                  <dt class="sr-only">Rôle</dt>
-                  <dd class="text-encre-douce">{projet.data.role}</dd>
-                </div>
-                <div>
-                  <dt class="sr-only">Statut</dt>
-                  <dd class="text-accent">{projet.data.statut}</dd>
-                </div>
-              </dl>
-            </a>
-          </li>
+                </a>
+              </h3>
+              <p class="max-w-[52ch] leading-relaxed text-encre-douce">{projet.data.resume}</p>
+              <p class="inline-flex items-center gap-2 text-sm font-semibold">
+                <span class="h-2 w-2 rounded-full bg-accent" aria-hidden="true" />
+                {projet.data.statut}
+              </p>
+              <ul class="flex flex-wrap gap-1.5 text-[13px] font-medium" aria-label="Technologies principales">
+                {projet.data.stack.slice(0, MAX_TECHNOLOGIES_ACCUEIL).map((outil) => (
+                  <li class="rounded-full bg-accent-doux px-2.5 py-1">{outil}</li>
+                ))}
+              </ul>
+              <a
+                href={`/projets/${projet.id}/`}
+                class="inline-flex min-h-11 items-center self-start text-[15px] font-semibold"
+                aria-label={`Lire l'étude de cas : ${projet.data.titre}`}
+              >
+                Lire l'étude de cas
+              </a>
+            </div>
+          </article>
         ))
       }
-    </ul>
+    </div>
+    <p class="mt-2 text-sm text-encre-douce">
+      Visuels illustratifs : interfaces et données fictives.
+    </p>
   </section>
 
-  <section class="py-12" aria-labelledby="titre-realisations">
-    <h2 id="titre-realisations" class="text-[1.75rem] font-[680] tracking-[-0.015em]">Autres réalisations</h2>
-    <dl class="mt-6 border-t border-ligne">
+  <section class="wrap pb-20 pt-10" aria-labelledby="titre-realisations">
+    <h2 id="titre-realisations" class="text-[26px] font-extrabold">Autres réalisations</h2>
+    <ul class="mt-5 grid gap-x-12 md:grid-cols-2">
       {
         autresRealisations.map((realisation) => (
-          <div class="grid gap-1 border-b border-ligne py-4 sm:grid-cols-[13rem_1fr] sm:gap-8">
-            <dt class="text-sm font-medium text-encre-douce sm:text-base">{realisation.contexte}</dt>
-            <dd>{realisation.description}</dd>
-          </div>
+          <li class="flex flex-col gap-1 border-b border-ligne py-4">
+            <span class="text-sm text-encre-douce">{realisation.contexte}</span>
+            <span class="font-medium leading-normal">{realisation.description}</span>
+          </li>
         ))
       }
-    </dl>
+    </ul>
   </section>
 
-  <section class="py-12" aria-labelledby="titre-competences">
-    <h2 id="titre-competences" class="text-[1.75rem] font-[680] tracking-[-0.015em]">Compétences</h2>
-    <div class="mt-6 grid gap-8 border-t border-ligne pt-6 md:grid-cols-3">
-      {
-        competences.map((groupe) => (
-          <div>
-            <h3 class="font-semibold">{groupe.domaine}</h3>
-            <ul class="mt-3 space-y-1.5 text-encre-douce">
-              {groupe.elements.map((element) => (
-                <li>{element}</li>
-              ))}
-            </ul>
-          </div>
-        ))
-      }
+  <section class="bg-surface" aria-labelledby="titre-competences">
+    <div class="wrap flex flex-col gap-8 py-20">
+      <h2 id="titre-competences" class={classeTitreSection}>Compétences</h2>
+      <div class="grid gap-8 md:grid-cols-3">
+        {
+          competences.map((groupe) => (
+            <div class="flex flex-col gap-3.5">
+              <h3 class="text-lg font-bold">{groupe.domaine}</h3>
+              <ul class="flex flex-wrap gap-2 text-sm font-medium">
+                {groupe.elements.map((element) => (
+                  <li class="rounded-full border border-ligne px-3 py-[7px]">{element}</li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </div>
     </div>
   </section>
 
-  <section id="parcours" class="scroll-mt-6 py-12" aria-labelledby="titre-parcours">
-    <h2 id="titre-parcours" class="text-[1.75rem] font-[680] tracking-[-0.015em]">Parcours</h2>
-
-    <h3 class="mt-8 font-semibold">Expérience</h3>
-    <ul class="mt-3 border-t border-ligne">
-      {
-        experiences.map((etape) => (
-          <li class="grid gap-1 border-b border-ligne py-4 sm:grid-cols-[13rem_1fr] sm:gap-8">
-            <p class="text-sm text-encre-douce sm:text-base">{etape.periode}</p>
-            <div>
-              <p class="font-semibold">{etape.organisation}</p>
-              <p>{etape.intitule}</p>
-              {etape.detail && <p class="mt-1 text-encre-douce">{etape.detail}</p>}
-            </div>
+  <section id="parcours" class="wrap scroll-mt-6 pb-[88px] pt-24" aria-labelledby="titre-parcours">
+    <h2 id="titre-parcours" class={classeTitreSection}>Parcours</h2>
+    <div class="mt-9 grid gap-14 md:grid-cols-2">
+      <div>
+        <h3 class="mb-4 text-lg font-bold">Expérience</h3>
+        <ol>
+          {
+            experiences.map((etape, index) => (
+              <li class:list={['relative border-l-2 border-ligne pl-7', index < experiences.length - 1 ? 'pb-7' : 'pb-1']}>
+                <span
+                  class:list={[
+                    'absolute -left-[7px] top-1 h-3 w-3 rounded-full',
+                    index === 0 ? 'bg-accent' : 'border-2 border-accent bg-surface',
+                  ]}
+                  aria-hidden="true"
+                />
+                <p class="mb-1 text-sm text-encre-douce">{etape.periode}</p>
+                <p class="mb-1.5 font-bold">{etape.intitule}, {etape.organisation}</p>
+                {etape.detail && <p class="leading-normal text-encre-douce">{etape.detail}</p>}
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+      <div>
+        <h3 class="mb-4 text-lg font-bold">Formation et certification</h3>
+        <ol>
+          {
+            formationsVerifiees.map((etape) => (
+              <li class="relative border-l-2 border-ligne pb-7 pl-7">
+                <span class="absolute -left-[7px] top-1 h-3 w-3 rounded-full border-2 border-accent bg-surface" aria-hidden="true" />
+                <p class="mb-1 text-sm text-encre-douce">{etape.periode}</p>
+                <p class="mb-1.5 font-bold">{etape.intitule}</p>
+                <p class="text-encre-douce">{etape.organisation}</p>
+              </li>
+            ))
+          }
+          <li class="relative border-l-2 border-ligne pb-1 pl-7">
+            <span class="absolute -left-[7px] top-1 h-3 w-3 rounded-full bg-accent" aria-hidden="true" />
+            <p class="mb-1 text-sm text-encre-douce">Novembre 2026</p>
+            <p class="mb-1.5 font-bold">{certification.libelle}</p>
+            <p class="text-encre-douce">{certification.statut}</p>
           </li>
-        ))
-      }
-    </ul>
-
-    <h3 class="mt-10 font-semibold">Formation et certification</h3>
-    <ul class="mt-3 border-t border-ligne">
-      {
-        formationsVerifiees.map((etape) => (
-          <li class="grid gap-1 border-b border-ligne py-4 sm:grid-cols-[13rem_1fr] sm:gap-8">
-            <p class="text-sm text-encre-douce sm:text-base">{etape.periode}</p>
-            <div>
-              <p class="font-semibold">{etape.organisation}</p>
-              <p>{etape.intitule}</p>
-            </div>
-          </li>
-        ))
-      }
-      <li class="grid gap-1 border-b border-ligne py-4 sm:grid-cols-[13rem_1fr] sm:gap-8">
-        <p class="text-sm text-encre-douce sm:text-base">Novembre 2026</p>
-        <div>
-          <p class="font-semibold">{certification.libelle}</p>
-          <p>{certification.statut}</p>
-        </div>
-      </li>
-    </ul>
+        </ol>
+      </div>
+    </div>
   </section>
 
-  <section id="contact" class="scroll-mt-6 py-12" aria-labelledby="titre-contact">
-    <h2 id="titre-contact" class="text-[1.75rem] font-[680] tracking-[-0.015em]">Contact</h2>
-    <p class="mt-2 max-w-[60ch] text-encre-douce">
-      Pour échanger sur un projet ou une opportunité.
-    </p>
-    <ul class="mt-6 grid gap-3 text-lg">
-      <li><a href={`mailto:${contact.email}`}>{contact.email}</a></li>
-      <li><a href={contact.linkedin} rel="noopener noreferrer" target="_blank">LinkedIn</a></li>
-      <li><a href={contact.github} rel="noopener noreferrer" target="_blank">GitHub</a></li>
-    </ul>
-  </section>
+  <Contact />
 </BaseLayout>

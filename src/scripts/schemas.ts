@@ -28,7 +28,7 @@ export async function rendreSchemas(): Promise<void> {
     // `strict` : Mermaid n'exécute aucun script ni lien JavaScript dans les schémas.
     securityLevel: 'strict',
     theme: 'base',
-    fontFamily: '"Public Sans Variable", sans-serif',
+    fontFamily: '"Plus Jakarta Sans Variable", sans-serif',
     themeVariables: {
       primaryColor: couleurTheme('--surface'),
       primaryBorderColor: couleurTheme('--accent'),
