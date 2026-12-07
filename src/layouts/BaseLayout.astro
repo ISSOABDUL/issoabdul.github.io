@@ -5,7 +5,7 @@
  * (LinkedIn, WhatsApp) : c'est souvent la première chose qu'un recruteur voit.
  */
 import '../styles/global.css';
-import { identite } from '../data/accueil';
+import { identite, contact, lienWhatsapp, codeSource } from '../data/accueil';
 
 interface Props {
   titre: string;
@@ -20,6 +20,9 @@ const estAccueil = Astro.url.pathname === '/';
 // « Abdul-Hamid Hassan ISSO » → « AI » : première lettre du prénom et du nom de famille.
 const mots = identite.nom.split(' ');
 const initiales = `${mots[0][0]}${mots[mots.length - 1][0]}`;
+
+// « Du diagnostic métier à l'application en production : je transforme… » → la promesse seule.
+const promesse = identite.phraseDeValeur.split(' : ')[0];
 
 const liensNavigation = [
   { href: '/#methode', libelle: 'Méthode' },
@@ -111,13 +114,75 @@ const liensNavigation = [
       <slot />
     </main>
 
-    <footer class="wrap flex flex-wrap justify-between gap-4 pb-8 pt-4 text-sm text-encre-douce">
-      <p>{identite.nom}, {identite.ville}, {anneeCourante}</p>
-      <p class="max-w-[60ch]">
-        Les projets clients sont décrits sans nom ni donnée interne, par respect des accords de
-        confidentialité.
-      </p>
+    <!--
+      Pied de page : la promesse du site (pas le nom : l'en-tête collant l'affiche déjà),
+      le plan du site, les autres présences en ligne, puis les mentions et le code source.
+    -->
+    <footer class="mt-6 border-t border-ligne bg-surface">
+      <div class="wrap grid grid-cols-2 gap-x-6 gap-y-10 py-14 lg:grid-cols-[1.5fr_1fr_1fr]">
+        <div class="col-span-2 flex flex-col gap-3 lg:col-span-1">
+          <p class="max-w-[22ch] text-2xl font-extrabold leading-tight tracking-[-0.015em]">
+            {promesse}.
+          </p>
+          <p class="max-w-[38ch] leading-relaxed text-encre-douce">
+            {identite.titre}, basé à {identite.ville}.
+          </p>
+        </div>
+
+        <nav aria-labelledby="pied-plan">
+          <h2 id="pied-plan" class="text-sm font-bold">Sur ce site</h2>
+          <ul class="mt-3 flex flex-col">
+            {
+              liensNavigation.map((lien) => (
+                <li>
+                  <a href={lien.href} class="lien-pied inline-flex min-h-10 items-center text-encre-douce no-underline">
+                    {lien.libelle}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
+
+        <div>
+          <h2 class="text-sm font-bold">Ailleurs</h2>
+          <ul class="mt-3 flex flex-col">
+            <li><a href={contact.linkedin} target="_blank" rel="noopener noreferrer" class="lien-pied inline-flex min-h-10 items-center text-encre-douce no-underline">LinkedIn</a></li>
+            <li><a href={contact.github} target="_blank" rel="noopener noreferrer" class="lien-pied inline-flex min-h-10 items-center text-encre-douce no-underline">GitHub</a></li>
+            {
+              lienWhatsapp && (
+                <li>
+                  <a href={lienWhatsapp} target="_blank" rel="noopener noreferrer" class="lien-pied inline-flex min-h-10 items-center text-encre-douce no-underline">
+                    WhatsApp
+                  </a>
+                </li>
+              )
+            }
+            <li><a href={`mailto:${contact.email}`} class="lien-pied inline-flex min-h-10 items-center text-encre-douce no-underline">E-mail</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="border-t border-ligne">
+        <div class="wrap flex flex-col gap-4 pb-24 pt-6 text-sm text-encre-douce md:flex-row md:items-center md:justify-between md:py-6">
+          <div class="flex max-w-[62ch] flex-col gap-1">
+            <p class="font-medium text-encre">© {anneeCourante} {identite.nom}. Conçu et développé à Cotonou.</p>
+            <p>Projets clients présentés sans nom ni donnée interne, par respect de la confidentialité.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-x-6 gap-y-2">
+            <a href={codeSource} target="_blank" rel="noopener noreferrer" class="lien-pied inline-flex min-h-10 items-center gap-2 text-encre-douce no-underline">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"></path></svg>
+              Code source du site
+            </a>
+          </div>
+        </div>
+      </div>
     </footer>
+
+    <!-- Retour en haut : flottant, il apparaît dès qu'on a défilé d'un écran. -->
+    <a href="#" id="haut-de-page" class="haut-de-page fixed z-30 flex h-12 w-12 items-center justify-center rounded-full bg-accent text-sur-accent no-underline hover:text-sur-accent" aria-label="Revenir en haut de la page">
+      <svg class="fleche-haut" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"></path></svg>
+    </a>
 
     <script>
       /**
@@ -166,8 +231,10 @@ const liensNavigation = [
       const entete = document.querySelector<HTMLElement>('#entete');
       const grandTitre = document.querySelector<HTMLElement>('#titre-principal');
       if (entete) {
+        const hautDePage = document.querySelector<HTMLElement>('#haut-de-page');
         const marquerDefilement = (): void => {
           entete.classList.toggle('a-defile', window.scrollY > 8);
+          hautDePage?.classList.toggle('visible', window.scrollY > window.innerHeight * 0.8);
         };
         window.addEventListener('scroll', marquerDefilement, { passive: true });
         marquerDefilement();

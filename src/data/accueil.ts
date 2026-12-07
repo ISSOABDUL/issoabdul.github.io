@@ -18,8 +18,16 @@ export interface Contact {
 }
 
 export interface Realisation {
+  /** Pour qui : établissement, Iokeo, personnel, formation. */
   contexte: string;
-  description: string;
+  /** Choisit l'icône de la carte. */
+  categorie: 'professionnel' | 'personnel' | 'formation';
+  titre: string;
+  description?: string;
+  outils?: string[];
+  /** Adresse publique du projet, quand elle existe. */
+  lien?: string;
+  enCours?: boolean;
 }
 
 export interface GroupeCompetences {
@@ -33,6 +41,9 @@ export interface EtapeParcours {
   organisation: string;
   intitule: string;
   detail?: string;
+  /** Début du poste actuel (« AAAA-MM ») : affiche l'ancienneté, recalculée à chaque visite. */
+  debut?: string;
+  outils?: string[];
 }
 
 export const identite = {
@@ -61,6 +72,9 @@ export const contact: Contact = {
   whatsapp: '2290195687300',
 };
 
+/** Dépôt public du site : montrer le code fait partie du portfolio d'un développeur. */
+export const codeSource = 'https://github.com/ISSOABDUL/issoabdul.github.io';
+
 /** Lien de conversation WhatsApp (wa.me), ou `null` si aucun numéro n'est renseigné. */
 export const lienWhatsapp: string | null = contact.whatsapp
   ? `https://wa.me/${contact.whatsapp.replace(/\D/g, '')}`
@@ -76,29 +90,42 @@ export const methode: string[] = [
 export const autresRealisations: Realisation[] = [
   {
     contexte: 'Établissement public',
-    description:
-      'Maarch Courrier : mise à jour, corrections de bugs, améliorations, déploiement et configuration',
+    categorie: 'professionnel',
+    titre: 'Maarch Courrier',
+    description: 'Mise à jour, corrections de bugs, améliorations, déploiement et configuration.',
   },
-  { contexte: 'Administration publique', description: 'Agenda numérique de la direction' },
+  {
+    contexte: 'Administration publique',
+    categorie: 'professionnel',
+    titre: 'Agenda numérique de la direction',
+  },
   {
     contexte: 'Iokeo (interne)',
-    description:
-      'Cahier des charges de la digitalisation des bons de caisse (application Teams)',
+    categorie: 'professionnel',
+    titre: 'Digitalisation des bons de caisse',
+    description: "Rédaction du cahier des charges d'une application Teams.",
+    outils: ['Microsoft Teams'],
   },
   {
     contexte: 'Personnel',
-    description:
-      "Site web et outillage technique d'une entreprise de services (lafeedeslogis.com)",
+    categorie: 'personnel',
+    titre: "Site d'une entreprise de services",
+    description: 'Site web et outillage technique.',
+    lien: 'https://lafeedeslogis.com',
   },
   {
-    contexte: 'Personnel, en cours',
-    description:
-      "Détection d'animaux sur images de caméras de surveillance de la faune (Python, YOLOv8, OpenCV)",
+    contexte: 'Personnel',
+    categorie: 'personnel',
+    titre: "Détection d'animaux sur images",
+    description: 'Images de caméras de surveillance de la faune.',
+    outils: ['Python', 'YOLOv8', 'OpenCV'],
+    enCours: true,
   },
   {
     contexte: 'Formation',
-    description:
-      'Application de réservation en ligne pour compagnies de transport terrestre (projet de licence)',
+    categorie: 'formation',
+    titre: 'Réservation en ligne de billets',
+    description: 'Application pour compagnies de transport terrestre, projet de licence.',
   },
 ];
 
@@ -146,6 +173,8 @@ export const experiences: EtapeParcours[] = [
     intitule: 'Ingénieur logiciel',
     detail:
       'Projets de digitalisation pour une administration publique et un établissement public.',
+    debut: '2025-05',
+    outils: ['SharePoint Online', 'Power Automate', 'React', 'TypeScript', 'Power BI'],
   },
   {
     periode: 'Oct. 2024 – févr. 2025',
@@ -153,6 +182,7 @@ export const experiences: EtapeParcours[] = [
     intitule: 'Stage de développement backend (5 mois)',
     detail:
       "Modules d'une application en Java Spring Boot ; découverte de l'architecture et des microservices.",
+    outils: ['Java', 'Spring Boot', 'Microservices'],
   },
 ];
 

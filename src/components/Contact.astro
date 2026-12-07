@@ -2,35 +2,239 @@
 /**
  * Bloc de contact, commun à l'accueil et aux études de cas.
  * Ton neutre de candidat : on propose d'échanger, on ne vend pas un service.
+ *
+ * Conception : un panneau pétrole clair qui clôt la page. À gauche, l'invitation,
+ * l'heure locale à Cotonou (utile à un recruteur d'un autre fuseau) et le CV.
+ * À droite, un moyen de contact par carte ; l'e-mail, prioritaire, occupe toute
+ * la largeur et peut être copié en un clic.
  */
-import { contact, lienWhatsapp } from '../data/accueil';
+import { contact, cv, identite, lienWhatsapp } from '../data/accueil';
+import TitreSection from './TitreSection.astro';
 
 const lienExterne = { target: '_blank', rel: 'noopener noreferrer' } as const;
+
+// L'adresse est découpée pour autoriser un retour à la ligne après « @ » sur mobile,
+// plutôt qu'au milieu d'un mot.
+const [emailLocal, emailDomaine] = contact.email.split('@');
+
+/** Partie lisible d'une URL de profil : « linkedin.com/in/… » → « /in/… ». */
+function cheminProfil(url: string): string {
+  return new URL(url).pathname.replace(/\/$/, '');
+}
+
+/** « 2290195687300 » → « +229 01 95 68 73 00 » (indicatif, puis le numéro par paires). */
+function numeroLisible(numero: string): string {
+  const chiffres = numero.replace(/\D/g, '');
+  const indicatif = chiffres.slice(0, 3);
+  const paires = chiffres.slice(3).match(/.{1,2}/g) ?? [];
+  return `+${indicatif} ${paires.join(' ')}`;
+}
+
+interface CarteContact {
+  libelle: string;
+  valeur: string;
+  href: string;
+  icone: 'linkedin' | 'github' | 'whatsapp';
+}
+
+const cartes: CarteContact[] = [
+  { libelle: 'LinkedIn', valeur: identite.nom, href: contact.linkedin, icone: 'linkedin' },
+  { libelle: 'GitHub', valeur: `@${cheminProfil(contact.github).slice(1)}`, href: contact.github, icone: 'github' },
+];
+if (lienWhatsapp && contact.whatsapp) {
+  cartes.push({ libelle: 'WhatsApp', valeur: numeroLisible(contact.whatsapp), href: lienWhatsapp, icone: 'whatsapp' });
+}
 ---
 
-<section id="contact" class="wrap pb-[72px] pt-6" aria-labelledby="titre-contact">
-  <div class="flex flex-wrap items-start justify-between gap-8 border-t border-ligne pt-14">
-    <div class="flex max-w-[520px] flex-col gap-3">
-      <h2 id="titre-contact" class="text-[28px] font-extrabold tracking-[-0.02em] sm:text-4xl">Me contacter</h2>
-      <p class="text-lg leading-relaxed text-encre-douce">Pour échanger sur un poste ou un projet d'équipe.</p>
-    </div>
-    <ul class="flex flex-col gap-1 text-lg">
-      <li>
-        <a href={`mailto:${contact.email}`} class="inline-flex min-h-11 items-center font-semibold text-encre no-underline lien-contact"><span class="lien-trace">{contact.email}</span></a>
-      </li>
-      <li>
-        <a href={contact.linkedin} {...lienExterne} class="inline-flex min-h-11 items-center text-encre no-underline lien-contact"><span class="lien-trace">LinkedIn</span></a>
-      </li>
-      <li>
-        <a href={contact.github} {...lienExterne} class="inline-flex min-h-11 items-center text-encre no-underline lien-contact"><span class="lien-trace">GitHub</span></a>
-      </li>
+<section id="contact" class="wrap pb-20 pt-6" aria-labelledby="titre-contact">
+  <div class="panneau-contact relative grid gap-10 overflow-hidden rounded-[28px] bg-accent-doux px-4 py-10 sm:px-10 sm:py-12 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-14 lg:p-14">
+    <!-- Motif décoratif : arcs concentriques qui reprennent le cercle de la photo de l'en-tête. -->
+    <svg class="arcs pointer-events-none absolute -bottom-40 -left-40 h-[420px] w-[420px]" viewBox="0 0 420 420" fill="none" aria-hidden="true">
+      <circle cx="210" cy="210" r="208" stroke="currentColor" stroke-width="1.5"></circle>
+      <circle cx="210" cy="210" r="160" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 6"></circle>
+      <circle cx="210" cy="210" r="112" stroke="currentColor" stroke-width="1.5"></circle>
+    </svg>
+
+    <div class="relative flex flex-col gap-5">
+      <TitreSection id="titre-contact" titre="Me contacter" sousTitre="Pour échanger sur un poste ou un projet d'équipe." grand />
+
+      <p class="inline-flex items-center gap-2.5 self-start rounded-full bg-surface px-4 py-2 text-sm font-medium">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"></circle>
+          <path d="M12 7v5l3 2"></path>
+        </svg>
+        <!-- Rempli par le script : l'heure exacte n'existe qu'au moment de la visite. -->
+        <span data-heure-locale>{identite.ville} (UTC+1)</span>
+      </p>
+
       {
-        lienWhatsapp && (
-          <li>
-            <a href={lienWhatsapp} {...lienExterne} class="inline-flex min-h-11 items-center text-encre no-underline lien-contact"><span class="lien-trace">WhatsApp</span></a>
-          </li>
+        cv.disponible && (
+          <a
+            href={cv.chemin}
+            download
+            class="btn mt-2 inline-flex h-[50px] items-center gap-2 self-start rounded-full bg-accent px-6 font-semibold text-sur-accent no-underline hover:text-sur-accent"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />
+            </svg>
+            Télécharger mon CV
+          </a>
         )
+      }
+    </div>
+
+    <ul class="cascade relative grid content-start gap-3" style="--pas: 80ms">
+      <!-- E-mail : moyen principal, en tête et en plus grand, avec copie de l'adresse. -->
+      <li class="cascade-el carte-contact" style="--rang: 0">
+        <div class="flex flex-wrap items-center gap-3 rounded-2xl border border-transparent bg-surface p-4 sm:gap-4 sm:p-5">
+          <a href={`mailto:${contact.email}`} class="flex min-w-0 flex-1 basis-[15rem] items-center gap-3 text-encre no-underline sm:gap-4">
+            <span class="pastille-icone flex h-12 w-12 flex-none items-center justify-center rounded-full bg-accent-doux text-accent" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="M3 7l9 6 9-6"></path></svg>
+            </span>
+            <span class="flex min-w-0 flex-col">
+              <span class="text-sm text-encre-douce">E-mail</span>
+              <span class="text-base font-bold leading-snug [overflow-wrap:anywhere] sm:text-xl">{emailLocal}@<wbr />{emailDomaine}</span>
+            </span>
+          </a>
+          <button
+            type="button"
+            data-copier={contact.email}
+            hidden
+            class="inline-flex h-11 items-center gap-2 rounded-full border border-ligne bg-papier px-4 text-sm font-semibold text-encre hover:border-accent hover:text-accent"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"></path></svg>
+            <span data-libelle-copie>Copier</span>
+          </button>
+        </div>
+      </li>
+
+      {
+        cartes.map((carte, index) => (
+          <li class="cascade-el carte-contact" style={`--rang: ${index + 1}`}>
+            <a
+              href={carte.href}
+              {...lienExterne}
+              class="flex h-full items-center gap-3 rounded-2xl border border-transparent bg-surface p-4 text-encre no-underline sm:gap-4 sm:p-5"
+            >
+              <span class="pastille-icone flex h-12 w-12 flex-none items-center justify-center rounded-full bg-accent-doux text-accent" aria-hidden="true">
+                {carte.icone === 'linkedin' && (
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3" /><path d="M8 10v7M8 7v.01M12 17v-4a2 2 0 0 1 4 0v4M12 10v7" /></svg>
+                )}
+                {carte.icone === 'github' && (
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-4 1.3-4-2-6-2.5M15 21v-3.5a3 3 0 0 0-.9-2.3c3-.3 6-1.5 6-6.5a5 5 0 0 0-1.4-3.5 4.6 4.6 0 0 0-.1-3.5s-1.1-.3-3.6 1.4a12.4 12.4 0 0 0-6.4 0C6.1 1.4 5 1.7 5 1.7a4.6 4.6 0 0 0-.1 3.5A5 5 0 0 0 3.5 8.7c0 5 3 6.2 6 6.5a3 3 0 0 0-.9 2.3V21" /></svg>
+                )}
+                {carte.icone === 'whatsapp' && (
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z" /><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 .8a4 4 0 0 1-1.8-1.8l.8-1-1-2z" /></svg>
+                )}
+              </span>
+              <span class="flex min-w-0 flex-col">
+                <span class="text-sm text-encre-douce">{carte.libelle}</span>
+                <span class="font-semibold">{carte.valeur}</span>
+              </span>
+            </a>
+          </li>
+        ))
       }
     </ul>
   </div>
+  <!-- Annonce de la copie pour les lecteurs d'écran. -->
+  <p class="sr-only" aria-live="polite" data-annonce-copie></p>
 </section>
+
+<style>
+  .arcs {
+    color: var(--accent);
+    opacity: 0.18;
+  }
+
+  /* Cartes : au survol ou au focus, la carte se soulève, son contour passe au pétrole
+     et l'icône se remplit. Pas d'ombre portée : le contour suffit. */
+  .carte-contact > :is(a, div) {
+    transition:
+      transform 0.25s ease,
+      border-color 0.25s ease;
+  }
+  .carte-contact > :is(a, div):hover,
+  .carte-contact > :is(a, div):focus-within {
+    transform: translateY(-3px);
+    border-color: var(--accent);
+  }
+  .pastille-icone {
+    transition:
+      background-color 0.25s ease,
+      color 0.25s ease;
+  }
+  .carte-contact > :is(a, div):hover .pastille-icone,
+  .carte-contact > :is(a, div):focus-within .pastille-icone {
+    background: var(--accent);
+    color: var(--sur-accent);
+  }
+
+  /* Les arcs tournent très lentement : un mouvement de fond, presque imperceptible. */
+  @media (prefers-reduced-motion: no-preference) {
+    .arcs {
+      animation: tourner 60s linear infinite;
+    }
+  }
+  @keyframes tourner {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .carte-contact > :is(a, div),
+    .pastille-icone {
+      transition: none;
+    }
+    .carte-contact > :is(a, div):hover,
+    .carte-contact > :is(a, div):focus-within {
+      transform: none;
+    }
+  }
+</style>
+
+<script>
+  /** Heure locale à Cotonou, mise à jour chaque minute. */
+  const heure = document.querySelector<HTMLElement>('[data-heure-locale]');
+  if (heure) {
+    const format = new Intl.DateTimeFormat('fr-FR', {
+      hour: '2-digit',
+      minute: '2-digit',
+      timeZone: 'Africa/Porto-Novo', // Fuseau officiel du Bénin (UTC+1, sans heure d'été).
+    });
+    const afficher = (): void => {
+      heure.textContent = `Il est ${format.format(new Date()).replace(':', ' h ')} à Cotonou`;
+    };
+    afficher();
+    window.setInterval(afficher, 60_000);
+  }
+
+  /**
+   * Copie de l'adresse e-mail. Le bouton n'est affiché que si le navigateur
+   * permet la copie : sinon, le lien mailto reste le seul moyen, et il suffit.
+   */
+  const bouton = document.querySelector<HTMLButtonElement>('[data-copier]');
+  const libelle = bouton?.querySelector<HTMLElement>('[data-libelle-copie]');
+  const annonce = document.querySelector<HTMLElement>('[data-annonce-copie]');
+  if (bouton && libelle && navigator.clipboard) {
+    bouton.hidden = false;
+    let minuterie: number | undefined;
+    bouton.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(bouton.dataset.copier ?? '');
+        libelle.textContent = 'Copiée';
+        if (annonce) annonce.textContent = 'Adresse e-mail copiée.';
+      } catch (erreur) {
+        // Copie refusée (permissions) : on le dit plutôt que d'afficher un faux succès.
+        console.error('Copie de l’adresse impossible', erreur);
+        libelle.textContent = 'Copie impossible';
+      }
+      window.clearTimeout(minuterie);
+      minuterie = window.setTimeout(() => {
+        libelle.textContent = 'Copier';
+        if (annonce) annonce.textContent = '';
+      }, 2000);
+    });
+  }
+</script>

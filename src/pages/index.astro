@@ -9,6 +9,8 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import VisuelProjet from '../components/VisuelProjet.astro';
 import Contact from '../components/Contact.astro';
+import TitreSection from '../components/TitreSection.astro';
+import { anciennete } from '../scripts/anciennete';
 import {
   identite,
   cv,
@@ -32,7 +34,6 @@ const formationsVerifiees = formations.filter((etape) => etape.periode !== null)
 const MAX_TECHNOLOGIES_ACCUEIL = 5;
 
 const lienExterne = { target: '_blank', rel: 'noopener noreferrer' } as const;
-const classeTitreSection = 'text-[28px] font-extrabold tracking-[-0.02em] sm:text-4xl';
 ---
 
 <BaseLayout titre={`${identite.nom}, ${identite.titre}`} description={identite.phraseDeValeur}>
@@ -137,7 +138,12 @@ const classeTitreSection = 'text-[28px] font-extrabold tracking-[-0.02em] sm:tex
   <!-- Seule grande surface colorée de la page : la méthode, élément mémorable du site. -->
   <section id="methode" class="bg-bande text-sur-bande" aria-labelledby="titre-methode">
     <div class="wrap flex flex-col gap-10 py-20">
-      <h2 id="titre-methode" class={classeTitreSection}>Ma méthode</h2>
+      <TitreSection
+        id="titre-methode"
+        titre="Ma méthode"
+        sousTitre="La même démarche sur chaque projet, du terrain jusqu'à la mise en service."
+        surBande
+      />
       <ol class="relative grid gap-6 md:grid-cols-3 md:gap-10">
         <!-- Ligne décorative entre le centre du rond 1 et celui du rond 3 (desktop uniquement). -->
         <li
@@ -170,7 +176,11 @@ const classeTitreSection = 'text-[28px] font-extrabold tracking-[-0.02em] sm:tex
 
   <!-- Études de cas : un visuel et un texte, en alternance gauche/droite. -->
   <section id="projets" class="wrap pb-14 pt-24" aria-labelledby="titre-projets">
-    <h2 id="titre-projets" class={classeTitreSection}>Études de cas</h2>
+    <TitreSection
+      id="titre-projets"
+      titre="Études de cas"
+      sousTitre={`${projets.length} projets livrés et en production, décrits sans nom de client ni donnée interne.`}
+    />
     <div class="mt-4">
       {
         projets.map((projet, index) => (
@@ -212,14 +222,56 @@ const classeTitreSection = 'text-[28px] font-extrabold tracking-[-0.02em] sm:tex
     </p>
   </section>
 
-  <section class="wrap pb-20 pt-10" aria-labelledby="titre-realisations">
-    <h2 id="titre-realisations" class="text-[26px] font-extrabold">Autres réalisations</h2>
-    <ul class="cascade realisations mt-5 grid gap-x-12 md:grid-cols-2" style="--pas: 70ms">
+  <section class="wrap pb-24 pt-16" aria-labelledby="titre-realisations">
+    <TitreSection
+      id="titre-realisations"
+      titre="Autres réalisations"
+      sousTitre="Projets plus courts, outils internes et travaux personnels."
+    />
+    <ul class="cascade mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5" style="--pas: 80ms">
       {
         autresRealisations.map((realisation, rang) => (
-          <li class="cascade-el relative flex flex-col gap-1 py-4" style={`--rang: ${rang}`}>
-            <span class="text-sm text-encre-douce">{realisation.contexte}</span>
-            <span class="font-medium leading-normal">{realisation.description}</span>
+          <li class="cascade-el" style={`--rang: ${rang}`}>
+            <article class="realisation flex h-full flex-col gap-4 rounded-[20px] border border-ligne bg-surface p-6">
+              <div class="flex items-center gap-3">
+                <span class="icone-realisation flex h-10 w-10 flex-none items-center justify-center rounded-xl bg-accent-doux text-accent" aria-hidden="true">
+                  {realisation.categorie === 'professionnel' && (
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2" /><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18" /></svg>
+                  )}
+                  {realisation.categorie === 'personnel' && (
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16" /></svg>
+                  )}
+                  {realisation.categorie === 'formation' && (
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l10-5 10 5-10 5z" /><path d="M6 11v5c3 2.5 9 2.5 12 0v-5" /></svg>
+                  )}
+                </span>
+                <p class="text-sm text-encre-douce">{realisation.contexte}</p>
+                {realisation.enCours && (
+                  <span class="ml-auto inline-flex flex-none items-center gap-1.5 rounded-full border border-ligne px-2.5 py-1 text-xs font-semibold">
+                    <span class="point-en-cours h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
+                    En cours
+                  </span>
+                )}
+              </div>
+              <div class="flex flex-col gap-1.5">
+                <h3 class="text-lg font-bold leading-snug">{realisation.titre}</h3>
+                {realisation.description && <p class="leading-normal text-encre-douce">{realisation.description}</p>}
+              </div>
+              {(realisation.outils || realisation.lien) && (
+                <div class="mt-auto flex flex-wrap items-center gap-2 pt-1">
+                  {realisation.outils?.map((outil) => (
+                    <span class="rounded-full bg-accent-doux px-2.5 py-1 text-[13px] font-medium">{outil}</span>
+                  ))}
+                  {realisation.lien && (
+                    <a href={realisation.lien} target="_blank" rel="noopener noreferrer" class="lien-realisation inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-accent">
+                      {realisation.lien.replace(/^https?:\/\//, '')}
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8" /></svg>
+                      <span class="sr-only">(nouvel onglet)</span>
+                    </a>
+                  )}
+                </div>
+              )}
+            </article>
           </li>
         ))
       }
@@ -228,7 +280,11 @@ const classeTitreSection = 'text-[28px] font-extrabold tracking-[-0.02em] sm:tex
 
   <section class="bg-surface" aria-labelledby="titre-competences">
     <div class="wrap flex flex-col gap-8 py-20">
-      <h2 id="titre-competences" class={classeTitreSection}>Compétences</h2>
+      <TitreSection
+        id="titre-competences"
+        titre="Compétences"
+        sousTitre="Les outils que j'utilise, regroupés par domaine."
+      />
       <div class="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
         {
           competences.map((groupe) => (
@@ -249,7 +305,11 @@ const classeTitreSection = 'text-[28px] font-extrabold tracking-[-0.02em] sm:tex
   </section>
 
   <section id="parcours" class="wrap pb-[88px] pt-24" aria-labelledby="titre-parcours">
-    <h2 id="titre-parcours" class={classeTitreSection}>Parcours</h2>
+    <TitreSection
+      id="titre-parcours"
+      titre="Parcours"
+      sousTitre="Du stage backend à l'ingénierie logicielle chez Iokeo."
+    />
     <div class="mt-9 grid gap-14 md:grid-cols-2">
       <div>
         <h3 class="mb-4 text-lg font-bold">Expérience</h3>
@@ -260,13 +320,27 @@ const classeTitreSection = 'text-[28px] font-extrabold tracking-[-0.02em] sm:tex
                 <span
                   class:list={[
                     'absolute -left-[7px] top-1 h-3 w-3 rounded-full',
-                    index === 0 ? 'bg-accent' : 'border-2 border-accent bg-surface',
+                    etape.debut ? 'point-actuel bg-accent' : 'border-2 border-accent bg-surface',
                   ]}
                   aria-hidden="true"
                 />
-                <p class="mb-1 text-sm text-encre-douce">{etape.periode}</p>
+                <div class="mb-1 flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                  <p class="text-sm text-encre-douce">{etape.periode}</p>
+                  {etape.debut && (
+                    <p class="rounded-full bg-accent-doux px-2.5 py-0.5 text-xs font-semibold text-accent" data-debut={etape.debut}>
+                      En poste depuis {anciennete(etape.debut, new Date())}
+                    </p>
+                  )}
+                </div>
                 <p class="mb-1.5 font-bold">{etape.intitule}, {etape.organisation}</p>
                 {etape.detail && <p class="leading-normal text-encre-douce">{etape.detail}</p>}
+                {etape.outils && (
+                  <ul class="mt-3 flex flex-wrap gap-1.5 text-[13px] font-medium" aria-label="Outils utilisés">
+                    {etape.outils.map((outil) => (
+                      <li class="rounded-full border border-ligne bg-surface px-2.5 py-1">{outil}</li>
+                    ))}
+                  </ul>
+                )}
               </li>
             ))
           }
@@ -302,6 +376,8 @@ const classeTitreSection = 'text-[28px] font-extrabold tracking-[-0.02em] sm:tex
 
 <script>
   import { animerCascades } from '../scripts/cascade';
+  import { actualiserAnciennetes } from '../scripts/anciennete';
 
   animerCascades();
+  actualiserAnciennetes();
 </script>

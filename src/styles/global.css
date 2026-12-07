@@ -317,44 +317,80 @@
 
 /* Autres réalisations : le filet sous chaque ligne se trace de gauche à droite pendant
    que la ligne apparaît (même cascade que les compétences). Sans animation : filet plein. */
-.realisations > li::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 1px;
-  background: var(--ligne);
-  transform-origin: left center;
+/* Autres réalisations : la carte se soulève et se borde de pétrole au survol, l'icône se remplit. */
+.realisation {
+  transition: transform 0.25s ease, border-color 0.25s ease;
 }
-.realisations.pret > li::after {
-  transform: scaleX(0);
+.realisation:hover {
+  transform: translateY(-3px);
+  border-color: var(--accent);
 }
-.realisations.pret.visible > li::after {
-  transform: none;
-  transition: transform 0.6s ease;
-  transition-delay: calc(var(--rang, 0) * var(--pas, 45ms) + 100ms);
+.icone-realisation {
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+.realisation:hover .icone-realisation {
+  background: var(--accent);
+  color: var(--sur-accent);
+}
+.lien-realisation:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
-/* Liens de contact : un filet gris discret au repos (on voit que c'est un lien),
-   puis un trait pétrole qui se trace de gauche à droite au survol ou au focus clavier. */
-.lien-trace {
-  background-image: linear-gradient(var(--accent), var(--accent)), linear-gradient(var(--ligne), var(--ligne));
-  background-size:
-    0 2px,
-    100% 1px;
-  background-position:
-    0 100%,
-    0 100%;
-  background-repeat: no-repeat;
-  padding-bottom: 3px;
-  transition: background-size 0.3s ease;
+/* Poste actuel et projet en cours : une onde douce part du point, comme un signal « actif ». */
+@media (prefers-reduced-motion: no-preference) {
+  .point-actuel,
+  .point-en-cours {
+    animation: onde 2.4s ease-out infinite;
+  }
 }
-.lien-contact:hover .lien-trace,
-.lien-contact:focus-visible .lien-trace {
-  background-size:
-    100% 2px,
-    100% 1px;
+@keyframes onde {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 45%, transparent);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 8px color-mix(in srgb, var(--accent) 0%, transparent);
+  }
+}
+
+/* Pied de page : les liens passent au pétrole au survol ; le bouton « Haut de page »
+   se teinte et sa flèche monte légèrement. */
+.lien-pied {
+  transition: color 0.2s ease;
+}
+.lien-pied:hover {
+  color: var(--accent);
+}
+/* Bouton « Haut de page » flottant : caché en haut de la page, il glisse en place
+   après un écran de défilement. `visibility` le retire aussi de l'ordre de tabulation. */
+.haut-de-page {
+  right: 20px;
+  bottom: max(20px, env(safe-area-inset-bottom));
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(12px);
+  transition:
+    opacity 0.25s ease,
+    transform 0.25s ease,
+    visibility 0.25s,
+    background-color 0.2s ease;
+}
+.haut-de-page.visible {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+.haut-de-page:hover {
+  background: var(--encre);
+  color: var(--papier);
+}
+.fleche-haut {
+  transition: transform 0.25s ease;
+}
+.haut-de-page:hover .fleche-haut,
+.haut-de-page:focus-visible .fleche-haut {
+  transform: translateY(-3px);
 }
 
 /* Icônes sociales : fond pétrole clair et contour pétrole au survol. */
@@ -395,18 +431,23 @@
     scroll-behavior: auto;
   }
   .btn,
-  .lien-trace,
   .icone-sociale,
+  .lien-pied,
+  .haut-de-page,
+  .fleche-haut,
   .entete,
   .nom-masque .nom-entete,
   .etude .visuel,
   .etude h3 a,
+  .realisation,
+  .icone-realisation,
   .theme-transition,
   .theme-transition * {
     transition: none !important;
   }
   .btn:hover,
-  .etude:hover .visuel {
+  .etude:hover .visuel,
+  .realisation:hover {
     transform: none;
   }
 }

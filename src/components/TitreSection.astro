@@ -1,0 +1,93 @@
+---
+/**
+ * Titre de section, identique sur toute la page : un trait pétrole, le titre,
+ * puis une phrase qui dit en une ligne ce que la section prouve.
+ *
+ * Animation (une seule fois, à l'arrivée à l'écran, via src/scripts/cascade.ts) :
+ * le trait se trace, le titre monte depuis un masque, la phrase suit.
+ * Ce n'est pas un simple fondu : le texte se « dévoile » sous sa ligne de base.
+ */
+interface Props {
+  id: string;
+  titre: string;
+  sousTitre?: string;
+  /** Titre posé sur la bande colorée de la Méthode : trait et phrase prennent ses couleurs. */
+  surBande?: boolean;
+  /** Titre plus grand, pour le bloc final « Me contacter ». */
+  grand?: boolean;
+}
+
+const { id, titre, sousTitre, surBande = false, grand = false } = Astro.props;
+---
+
+<div class:list={['titre-section cascade flex flex-col', { 'sur-bande': surBande }]}>
+  <span class="barre-titre" aria-hidden="true"></span>
+  <h2
+    {id}
+    class:list={[
+      'masque-titre font-extrabold',
+      grand ? 'text-4xl leading-[1.05] tracking-[-0.025em] sm:text-5xl' : 'text-[28px] leading-[1.1] tracking-[-0.02em] sm:text-4xl',
+    ]}
+  >
+    <span class="texte-titre">{titre}</span>
+  </h2>
+  {sousTitre && <p class="sous-titre mt-3 max-w-[56ch] text-lg leading-relaxed">{sousTitre}</p>}
+</div>
+
+<style>
+  .barre-titre {
+    display: block;
+    width: 48px;
+    height: 4px;
+    margin-bottom: 20px;
+    border-radius: 2px;
+    background: var(--accent);
+    transform-origin: left center;
+  }
+  .sous-titre {
+    color: var(--encre-douce);
+  }
+  .sur-bande .barre-titre {
+    background: var(--bande-trait);
+  }
+  .sur-bande .sous-titre {
+    color: var(--sur-bande);
+    opacity: 0.8;
+  }
+
+  /* Masque : le titre est rogné sous sa ligne de base pendant qu'il monte. */
+  .masque-titre {
+    overflow: hidden;
+    padding-bottom: 0.12em;
+  }
+  .texte-titre {
+    display: inline-block;
+  }
+
+  /* État de départ, posé seulement si l'animation est permise (classe `pret`). */
+  .titre-section:global(.pret) .barre-titre {
+    transform: scaleX(0);
+  }
+  .titre-section:global(.pret) .texte-titre {
+    transform: translateY(110%);
+  }
+  .titre-section:global(.pret) .sous-titre {
+    opacity: 0;
+  }
+
+  .titre-section:global(.pret.visible) .barre-titre {
+    transform: none;
+    transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .titre-section:global(.pret.visible) .texte-titre {
+    transform: none;
+    transition: transform 0.75s cubic-bezier(0.2, 0.7, 0.2, 1) 0.1s;
+  }
+  .titre-section:global(.pret.visible) .sous-titre {
+    opacity: 1;
+    transition: opacity 0.6s ease 0.35s;
+  }
+  .sur-bande:global(.pret.visible) .sous-titre {
+    opacity: 0.8;
+  }
+</style>
